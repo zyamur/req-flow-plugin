@@ -51,6 +51,42 @@ Her iki modda puanlar 5'in katıdır.
 
 **Künye notu:** `talep_sahibi` ya da Kaynak `Belirtilmedi` ise bu en fazla **Öneri** seviyesinde bir İzlenebilirlik bulgusudur. Amaç bölümünde sorun ve gerekçe yoksa bu **Önemli**dir.
 
+## Bulgu sınıflandırma kuralları
+
+Aynı req'i iki kez review edince aynı skor çıkması için her bulgunun **kriteri** ve **önemi** aşağıdaki kurallarla belirlenir. Sezgiyle karar verme; kuralı uygula.
+
+### Kriter: bulgu hangi kritere gider?
+İlk uyan satırı seç.
+
+| Sorunun türü | Kriter |
+|--------------|--------|
+| Req'te **hiç yazılmamış** bir davranış, durum, hata, veri sınırı, kapasite, süre, yetki kuralı, varsayım ya da kapsam dışı | Eksiksizlik |
+| **Yazılmış** bir ifade ölçülemiyor, birden fazla anlama geliyor, tek FR'de birden fazla yetenek var ya da şablonun yasakladığı bir kalıp kullanılmış | Netlik |
+| **Var olan** bir AC'nin Then kısmı gözlemlenemiyor, AC bağlı olduğu FR'nin söylediğini doğrulamıyor ya da bir FR'nin hiç AC'si yok | Test edilebilirlik |
+| Req teknik olarak yapılamaz, kendi içinde çelişiyor ya da tek bir req için fazla büyük | Uygulanabilirlik |
+| Amaçta sorun veya gerekçe yok, talep sahibi ya da kaynak yok | İzlenebilirlik |
+
+Notlar:
+- Eksik bir NFR (kapasite, süre) **Eksiksizlik**'tir; Uygulanabilirlik değildir.
+- "Yetki yalnızca arayüzde (buton gizlenerek) sağlanıyor, isteğin reddedileceği yazmıyor": tanımsız bir davranış olduğu için **Eksiksizlik**.
+
+### Önem: bulgu ne kadar ciddi?
+İlk uyan satırı seç.
+
+| Durum | Önem |
+|-------|------|
+| Rubrikteki "her zaman Bloklayan" listesinde | Bloklayan |
+| Geliştirici bir **davranışı kendisi kararlaştırmak zorunda** kalıyor (ne olacağı yazmıyor) | Önemli |
+| Amaçta çözülecek sorun yok | Önemli |
+| Davranış tanımlı, ama ifade, biçim ya da ayrıntı iyileştirilebilir | Öneri |
+| Künye eksik (talep sahibi, kaynak) | Öneri |
+
+### Bir konu, bir bulgu
+- Aynı sorunu iki bulguya bölme; iki ayrı sorunu tek bulguda birleştirme.
+- **Aynı madde farklı kriterlerden sorun taşıyorsa her biri ayrı bulgudur.** Örnek: FR-03 hem iki yetenek anlatıyorsa (Netlik) hem de yetki kuralı eksikse (Eksiksizlik), bunlar iki ayrı bulgudur. Her maddeyi beş kritere karşı ayrı ayrı kontrol et.
+- `talep_sahibi` ve Kaynak eksikliği **tek** bulgudur.
+- Açık sorulardaki "sorulmadı" ya da "bilinmiyor" ifadelerinde **her ayrı konu** (örn. kapasite, süre, biçim) yukarıdaki kurallarla sınıflanan ayrı bir bulgudur; iki konu aynı satırda yazılmış olsa bile. Aynı konu başka bir bulguda zaten ele alındıysa tekrar yazma.
+
 ## Önem dereceleri
 
 | Önem | Ne zaman |

@@ -57,7 +57,8 @@ Her çalıştırmanın başında `rubrik.md`, `review-sablonu.md` ve `req-sablon
    - **ID:** `R<tur>-<iki haneli sıra>`, örneğin `R2-01`.
    - **Sorun:** Somut olmalı ve req'ten alıntı içermeli. "Belirsiz ifadeler var" yetmez, `"hızlı görünmeli" ölçülemiyor` yazılmalı.
    - **Öneri:** Uygulanabilir olmalı. "Netleştirilmeli" yetmez, `"< 1 sn içinde görünür" olarak yazılmalı` gibi somut bir öneri gerekir.
-   - Aynı sorunu iki kritere birden yazma. Sorunu en uygun kriterin altına koy.
+   - Her bulgunun **kriterini ve önemini** `rubrik.md` → "Bulgu sınıflandırma kuralları" tablolarıyla belirle. İlk uyan satırı seç; sezgiyle karar verme.
+   - Aynı sorunu iki kritere birden yazma. Bir konu, bir bulgu.
 6. **Puanla.** Her kriterin puanını, o kriterdeki bulgulara bakarak rubrikteki basamak tablosundan seç. Puan bulgulardan türetilir, sezgiyle verilmez.
 7. **Karar ver.** Skor ≥ eşik ve hiç Bloklayan bulgu yoksa karar `GECTI`, aksi halde `KALDI` olur.
 8. **Yaz.** `reviews/<ID>_R<tur>.md` dosyasını şablonun A formatıyla birebir yaz.
