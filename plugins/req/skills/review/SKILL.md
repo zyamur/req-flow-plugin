@@ -35,6 +35,9 @@ requirements/
 
 Her çalıştırmanın başında `rubrik.md`, `review-sablonu.md` ve `req-sablonu.md` dosyalarını oku. Kriterleri ve formatı ezberden yazma.
 
+**Dosyaları okuma:** Plugin dosyalarını ve proje dosyalarını **Read aracıyla tek tek** oku. Birden fazla dosyayı tek bir Bash komutunda `cat` ile birleştirme; uzun çıktı kırpılır ve kuralların bir kısmı görünmez. Varlık kontrolü için Glob ya da `ls` kullan.
+`requirements/sozluk.md` yoksa bu normaldir: hata sayma, oluşturma, sözlüksüz devam et.
+
 **Python komutu:** Aşağıda `python3` yazan her yerde, sistemde hangisi çalışıyorsa onu kullan. Önce `python3`, olmazsa `python`, o da olmazsa `py -3` dene (Windows'ta genellikle `python` ya da `py -3` çalışır). Çalışan komutu bulduktan sonra oturumun geri kalanında onu kullan.
 
 ## Mod seçimi

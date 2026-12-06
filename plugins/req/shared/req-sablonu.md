@@ -16,8 +16,9 @@ Tablo hücrelerinde `|` karakteri kullanma. Köşeli parantezli yerleri doldur, 
 
 ## FR yazım kalıbı
 
-Her FR tek bir yetenek anlatır: `[Ne zaman <tetikleyici>,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
-Örnek: "Operatör çağrı kodu ve koordinat girerek haritaya uçak ekleyebilmeli."
+Her FR tek bir yetenek anlatır: `[<Tetikleyici>-dığında,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
+Örnekler: "Operatör çağrı kodu ve koordinat girerek haritaya uçak ekleyebilmeli." / "Bir uçak eklendiğinde sistem uçağı girilen konumda göstermeli."
+"Ne zaman … -rsa" kalıbını kullanma; bu İngilizce "When" kalıbının çevirisidir.
 Hata durumları EARS kalıbıyla düşünülür: "Eğer <durum> olursa sistem <davranış>."
 
 ## ID kuralları

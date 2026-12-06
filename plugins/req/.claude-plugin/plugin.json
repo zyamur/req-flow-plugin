@@ -1,7 +1,7 @@
 {
   "name": "req",
   "description": "Gereksinim akışı: tanımla (def), puanla (review), düzelt (update), kesinleştir (finalize), eksikleri öner (create).",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": {
     "name": "zyamur"
   },

@@ -115,6 +115,7 @@ Kullanıcıya **cevabının üründe neyi değiştireceğini** söyle. Süreç d
 | Anlayışımı doğrulamak için onay isteyeceğim. | Doğru anladım mı? |
 | Hangi aksiyon alınmalı? | Sistem ne yapmalı? |
 | … yapabilmeli olmalı | … yapabilmeli |
+| Ne zaman bir uçak eklenirse, sistem … | Bir uçak eklendiğinde sistem … |
 
 - Terimler İngilizce kalır: FR, NFR, AC, Priority, Must/Should/Could/Won't, Given/When/Then. Cümleler Türkçedir.
 
@@ -151,7 +152,7 @@ Job story mantığıyla sor: hangi durumda, ne yapmak için, sonunda ne elde etm
 | Kim | <İşlemi> kimler yapabilir, kimler yalnızca görür? | Cevabına göre hangi kullanıcıların bu düğmeyi göreceği belli olacak. |
 
 Cevaplardan FR'leri çıkar. Her FR tek bir yetenek olsun ve şu kalıba uysun:
-`[Ne zaman <tetikleyici>,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
+`[<Tetikleyici>-dığında,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
 Priority'yi sen öner (Must/Should/Could/Won't), taslak onayında kullanıcı değiştirebilir.
 
 ### Tur 3: Somut örnekler → Kurallar, Hata durumları, Kabul kriterleri, Açık sorular

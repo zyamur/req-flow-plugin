@@ -27,6 +27,9 @@ Asıl iş dosya yazmak değil, **doğru soruları sormaktır**. Review'in sonrad
 
 Başlamadan önce `req-sablonu.md`, `soru-rehberi.md` ve `rubrik.md` dosyalarını oku. Formatı ve soruları ezberden yazma.
 
+**Dosyaları okuma:** Plugin dosyalarını ve proje dosyalarını **Read aracıyla tek tek** oku. Birden fazla dosyayı tek bir Bash komutunda `cat` ile birleştirme; uzun çıktı kırpılır ve kuralların bir kısmı görünmez. Varlık kontrolü için Glob ya da `ls` kullan.
+`requirements/sozluk.md` yoksa bu normaldir: hata sayma, oluşturma, sözlüksüz devam et.
+
 **Python komutu:** `python3` yazan her yerde sistemde çalışanı kullan. Önce `python3`, olmazsa `python`, o da olmazsa `py -3` dene (Windows'ta genellikle `python` çalışır).
 
 `requirements/` klasörü ya da `req.config.json` yoksa dur. Kullanıcıya klasör yapısını göster (`drafts/`, `reviews/`, `final/`, `req.config.json`) ve oluşturmayı teklif et. Onay gelirse oluştur, `bas_harf` değerini kullanıcıya sor.
