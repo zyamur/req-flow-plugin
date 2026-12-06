@@ -5,7 +5,7 @@ durum: taslak
 surum: 1.0
 son_skor: -
 talep_sahibi: YB
-tarih: 2026-12-07
+tarih: 2026-12-06
 bagimliliklar: []
 ---
 
@@ -53,4 +53,4 @@ Toplantı.
 ## Değişiklik geçmişi
 | Sürüm | Tarih      | Değişiklik | İlgili bulgu |
 |-------|------------|------------|--------------|
-| 1.0   | 2026-12-07 | İlk taslak | -            |
+| 1.0   | 2026-12-06 | İlk taslak | -            |

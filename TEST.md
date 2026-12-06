@@ -40,7 +40,30 @@ claude
 
 **Geçti sayılır:** komut listede var.
 
-## 2. İlk review (tur 1)
+## 2. Gerçek akış: /req:def → /req:review
+
+Bu, plugin'in asıl kullanım sırasıdır. 0. adımdaki örnek req'i kopyalamadıysan bu adımla başla.
+
+```
+/req:def Haritaya uçak eklenmesini istiyorum
+```
+
+**Beklenen davranış:**
+- Claude talebi kendi cümleleriyle özetler ve "Bunu mu demek istedin?" diye sorar.
+- Turlar halinde, her turda en fazla 4 soru sorar. Her sorunun yanında bir öneri verir.
+- "Hızlı", "kolay" gibi kelimeler kullanırsan ölçülebilir karşılığını sorar.
+- Dosyayı yazmadan önce FR ve AC listesini gösterip onay ister.
+- `requirements/drafts/YB-00X_<kisa-ad>.md` dosyasını yazar, lint'ten geçirir.
+
+Sonra:
+```
+/req:review YB-00X
+```
+**Beklenen:** Def iyi soru sorduysa skor, elle yazılmış örnek req'in skorundan (35) belirgin şekilde yüksek olmalı.
+
+## 3. Örnek req ile review (isteğe bağlı)
+
+### İlk review (tur 1)
 
 ```
 /req:review YB-001
@@ -65,7 +88,7 @@ claude
 **Kendin de kontrol et:** Claude'a "req plugin'indeki lint.py'ı requirements klasöründe çalıştır" de.
 Çıktıda bütün dosyalar `[TEMİZ]` olmalı. YB-001 için FR uyarısı görebilirsin, o normal.
 
-## 3. Tutarlılık testi
+## 4. Tutarlılık testi
 
 Review dosyasını sil ve aynı komutu tekrar çalıştır:
 ```powershell
@@ -77,7 +100,7 @@ del requirements\reviews\YB-001_R1.md
 **Beklenen sonuç:** Skor ilk çalıştırmayla aynı ya da çok yakın (±5) olmalı. Bulgu listesi büyük ölçüde aynı olmalı.
 Fark büyükse rubrikteki puan basamaklarını sıkılaştırmamız gerekir.
 
-## 4. İkinci tur (elle update)
+## 5. İkinci tur (elle update)
 
 `/req:update` henüz yazılmadığı için req'i elle düzelt:
 - FR-03 için bir AC ekle (AC-03).
@@ -95,7 +118,7 @@ Sonra:
 - "Önceki bulguların takibi" tablosunda R1'deki **bütün** bulgular, durumlarıyla birlikte listelenir.
 - Skor artar. Bloklayan bulgu kalmadıysa ve skor ≥ 80 ise karar **GECTI** olur.
 
-## 5. Sonuçları bildir
+## 6. Sonuçları bildir
 
 Her adım için şunları not et:
 - Geçti mi, kaldı mı?

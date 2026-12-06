@@ -12,7 +12,7 @@ Bu repo hem plugin'in kendisini (`plugins/req/`) hem de onu kurmaya yarayan mark
 | Komut | Durum |
 |-------|-------|
 | `/req:review`   | hazır |
-| `/req:def`      | yapılacak |
+| `/req:def`      | hazır |
 | `/req:update`   | yapılacak |
 | `/req:finalize` | yapılacak |
 | `/req:create`   | yapılacak |
