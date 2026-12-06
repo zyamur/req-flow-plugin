@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""req-flow lint: req, review (tekil) ve FIN (çapraz) dosyalarının formatını denetler.
+"""req-flow lint: req, review (tekil), FIN (çapraz) ve Req-index.md dosyalarının formatını denetler.
 
 Kullanım:
     python3 lint.py <dosya veya klasör> [...] [--esik 80]
@@ -34,6 +34,7 @@ ONEMLER = {"Bloklayan", "Önemli", "Öneri"}
 KARARLAR = {"GECTI", "KALDI"}
 TAKIP_DURUMLARI = {"Çözüldü", "Kısmen", "Çözülmedi", "Gerekçeyle reddedildi"}
 VARSAYILAN_ESIK = 80
+VARSAYILAN_MAX_ONEMLI = 0
 
 # ---- review-sablonu.md ile aynı tutulmalı ---------------------------------
 TEKIL_BOLUMLER = ["Özet", "Önceki bulguların takibi", "Skor tablosu", "Bulgular", "Karar"]
@@ -100,17 +101,22 @@ def ilk_satir(icerik):
     return ""
 
 
-def esik_bul(dosya, cli):
-    if cli is not None:
-        return cli
+def config_bul(dosya, esik_cli):
+    """(esik, max_onemli) döndürür: komut satırı > req.config.json > varsayılan."""
+    esik, max_onemli = VARSAYILAN_ESIK, VARSAYILAN_MAX_ONEMLI
     for d in [dosya.resolve().parent, *dosya.resolve().parents]:
         c = d / "req.config.json"
         if c.exists():
             try:
-                return int(json.loads(c.read_text(encoding="utf-8")).get("esik", VARSAYILAN_ESIK))
+                cfg = json.loads(c.read_text(encoding="utf-8"))
+                esik = int(cfg.get("esik", esik))
+                max_onemli = int(cfg.get("max_onemli", max_onemli))
             except (ValueError, OSError):
-                break
-    return VARSAYILAN_ESIK
+                pass
+            break
+    if esik_cli is not None:
+        esik = esik_cli
+    return esik, max_onemli
 
 
 # ---- ortak denetimler -----------------------------------------------------
@@ -192,11 +198,13 @@ def bulgu_tablosu(icerik, kolonlar, id_desen, kriterler, hata, yer, gorulen_idle
 
 
 def karar_denetle(beyan, skor, bulgular, esik, hata, yer):
+    esik_deger, max_onemli = esik
     bloklayan = sum(1 for b in bulgular if b.get("Önem") == "Bloklayan")
-    beklenen = "GECTI" if skor >= esik and bloklayan == 0 else "KALDI"
+    onemli = sum(1 for b in bulgular if b.get("Önem") == "Önemli")
+    beklenen = "GECTI" if skor >= esik_deger and bloklayan == 0 and onemli <= max_onemli else "KALDI"
     if beyan != beklenen:
         hata(f"{yer}: karar '{beyan}', kurala göre '{beklenen}' olmalı "
-             f"(skor {skor}, eşik {esik}, bloklayan {bloklayan})")
+             f"(skor {skor}, eşik {esik_deger}, bloklayan {bloklayan}, önemli {onemli}, izin verilen önemli {max_onemli})")
 
 
 # ---- tekil review ---------------------------------------------------------
@@ -207,7 +215,9 @@ def takip_denetle(dosya, icerik, req_id, tur, hata, uyari):
         return
     t = tablo(icerik)
     if not t:
-        hata(f"Önceki bulguların takibi: tur {tur} için takip tablosu zorunlu")
+        if ilk_satir(icerik) == "Önceki turda bulgu yoktu.":
+            return
+        hata(f"Önceki bulguların takibi: tur {tur} için takip tablosu zorunlu (önceki turda bulgu yoksa: 'Önceki turda bulgu yoktu.')")
         return
     baslik, satirlar = t
     if baslik != TAKIP_KOLONLAR:
@@ -218,8 +228,8 @@ def takip_denetle(dosya, icerik, req_id, tur, hata, uyari):
         if len(s) != 3:
             hata(f"Önceki bulguların takibi: hatalı satır {s}")
             continue
-        if not re.fullmatch(rf"R{tur - 1}-\d{{2}}", s[0]):
-            hata(f"Önceki bulguların takibi: '{s[0]}' önceki turun (R{tur - 1}) ID'si değil")
+        if not re.fullmatch(rf"R{tur - 1}-\d{{2}}|F\d+-\d{{2}}", s[0]):
+            hata(f"Önceki bulguların takibi: '{s[0]}' önceki turun (R{tur - 1}) ya da bir FIN bulgusunun ID'si değil")
         if s[1] not in TAKIP_DURUMLARI:
             hata(f"Önceki bulguların takibi: {s[0]} durum '{s[1]}' geçersiz ({', '.join(sorted(TAKIP_DURUMLARI))})")
         takip_idleri.add(s[0])
@@ -398,6 +408,47 @@ def id_tablosu(icerik, kolonlar, onek, hata, yer, bos_cumle=None):
     return out
 
 
+# ---- dil taraması (requirements smells / INCOSE GtWR) ---------------------
+# Her eşleşme bir UYARI'dır; review bunları bulguya çevirir. Kurallar:
+#   S1 belirsiz kelime (INCOSE R7)    S2 kaçış ifadesi (R8)    S3 ucu açık ifade (R9)
+#   S4 mutlak ifade                   S5 tek maddede birden fazla yetenek (tekillik)
+#   S6 "Ne zaman ... -rsa" çeviri kalıbı   S7 ölçütü sayı içermeyen NFR
+W = r"(?<![\wçğıöşüÇĞİÖŞÜ])"   # Türkçe harfleri de kapsayan kelime başı
+SMELL_SOZLUK = {
+    "S1 belirsiz kelime": [
+        r"hızl[ıi]\w*", r"yavaş\w*", r"kolay\w*", r"basit\w*", r"kullanıcı dostu", r"sezgisel\w*",
+        r"esnek\w*", r"yeterli\w*", r"makul\w*", r"verimli\w*", r"etkin\w*", r"optimum\w*",
+        r"gerektiğinde", r"genellikle", r"çok", r"az", r"uygun", r"anlık", r"sorunsuz\w*",
+    ],
+    "S2 kaçış ifadesi": [
+        r"mümkün olduğunca", r"mümkünse", r"gerekirse", r"gerekli görülürse", r"uygun olduğunda",
+        r"tercihen", r"imkân dahilinde", r"imkan dahilinde", r"duruma göre",
+    ],
+    "S3 ucu açık ifade": [
+        r"vb\.?", r"vs\.", r"vesaire", r"ve benzeri\w*", r"dahil ancak", r"ile sınırlı olmamak",
+    ],
+    "S4 mutlak ifade": [r"her zaman", r"asla", r"hiçbir zaman", r"%\s?100", r"yüzde yüz"],
+}
+SMELL_RE = {ad: re.compile(W + r"(" + "|".join(desenler) + r")(?![\wçğıöşüÇĞİÖŞÜ])", re.I)
+            for ad, desenler in SMELL_SOZLUK.items()}
+MODAL = re.compile(r"\w+(?:[ae]bil)?(?:meli|malı|memeli|mamalı)\b")
+
+
+def dil_tara(yer, metin, uyari, fr_mi=False, nfr_olcut=None):
+    for ad, rx in SMELL_RE.items():
+        bulunan = sorted({m.group(1).lower() for m in rx.finditer(metin)})
+        if bulunan:
+            uyari(f"[{ad}] {yer}: " + ", ".join(f"'{b}'" for b in bulunan))
+    if fr_mi:
+        modallar = MODAL.findall(metin)
+        if len(modallar) >= 2:
+            uyari(f"[S5 birden fazla yetenek] {yer}: tek maddede birden fazla eylem olabilir ({', '.join(modallar) or 'bağlaç'})")
+        if re.match(r"\s*Ne zaman\b", metin):
+            uyari(f"[S6 çeviri kalıbı] {yer}: 'Ne zaman … -rsa' yerine '…-dığında' kullanılmalı")
+    if nfr_olcut is not None and not re.search(r"\d", nfr_olcut):
+        uyari(f"[S7 ölçütsüz NFR] {yer}: Ölçüt sütununda sayı yok ('{nfr_olcut}')")
+
+
 def lint_req(dosya, metin, esik, hata, uyari):
     fm, govde = frontmatter(metin)
     if fm is None:
@@ -455,8 +506,8 @@ def lint_req(dosya, metin, esik, hata, uyari):
         if r["Priority"] not in PRIORITY:
             hata(f"Fonksiyonel gereksinimler: {r['ID']} priority '{r['Priority']}' geçersiz (Must, Should, Could, Won't)")
     fr_idler = {r["ID"] for r in fr}
-    id_tablosu(d.get("Fonksiyonel olmayan gereksinimler", ""), ["ID", "Gereksinim", "Ölçüt"], "NFR", hata,
-               "Fonksiyonel olmayan gereksinimler", "Fonksiyonel olmayan gereksinim yok.")
+    nfr = id_tablosu(d.get("Fonksiyonel olmayan gereksinimler", ""), ["ID", "Gereksinim", "Ölçüt"], "NFR", hata,
+                     "Fonksiyonel olmayan gereksinimler", "Fonksiyonel olmayan gereksinim yok.")
     ac = id_tablosu(d.get("Kabul kriterleri", ""), ["ID", "FR", "Given", "When", "Then"], "AC", hata, "Kabul kriterleri")
     err = id_tablosu(d.get("Hata durumları", ""), ["ID", "FR", "Durum", "Beklenen davranış"], "ERR", hata,
                      "Hata durumları", "Hata durumu yok.")
@@ -464,6 +515,17 @@ def lint_req(dosya, metin, esik, hata, uyari):
         for r in satirlar:
             if r["FR"] not in fr_idler:
                 hata(f"{yer}: {r['ID']} var olmayan '{r['FR']}' maddesine bağlanmış")
+    # dil taraması
+    if "Amaç" in d:
+        dil_tara("Amaç", d["Amaç"], uyari)
+    for r in fr:
+        dil_tara(r["ID"], r["Gereksinim"], uyari, fr_mi=True)
+    for r in nfr:
+        dil_tara(r["ID"], r["Gereksinim"], uyari, nfr_olcut=r["Ölçüt"])
+    for r in ac:
+        dil_tara(r["ID"], " ".join([r["Given"], r["When"], r["Then"]]), uyari)
+    for r in err:
+        dil_tara(r["ID"], " ".join([r["Durum"], r["Beklenen davranış"]]), uyari)
     ac_olan = {r["FR"] for r in ac}
     acsiz = sorted(fr_idler - ac_olan)
     if acsiz:
@@ -482,11 +544,66 @@ def lint_req(dosya, metin, esik, hata, uyari):
             hata(f"Değişiklik geçmişinin son sürümü '{t[1][-1][0]}', başlıktaki surum '{fm['surum']}'")
 
 
+# ---- Req-index.md ----------------------------------------------------------
+INDEX_KOLONLAR = ["ID", "Başlık", "Sürüm", "Durum", "Kabul tarihi", "Bağımlılıklar", "Dosya"]
+INDEX_DURUMLAR = {"kabul", "yeniden açıldı"}
+
+
+def lint_index(dosya, metin, esik, hata, uyari):
+    if not re.search(r"^# Req index\s*$", metin, re.M):
+        hata("ilk başlık '# Req index' olmalı")
+    t = tablo(metin)
+    if not t:
+        hata("index tablosu yok")
+        return
+    baslik, satirlar = t
+    if baslik != INDEX_KOLONLAR:
+        hata(f"kolonlar {' | '.join(INDEX_KOLONLAR)} olmalı, bulunan {' | '.join(baslik)}")
+        return
+    goruldu = []
+    for s in satirlar:
+        if len(s) != len(INDEX_KOLONLAR):
+            hata(f"{len(INDEX_KOLONLAR)} hücre beklenirken {len(s)} hücreli satır: {s[:1]}")
+            continue
+        r = dict(zip(INDEX_KOLONLAR, s))
+        rid = r["ID"]
+        if not re.fullmatch(REQ_ID, rid):
+            hata(f"ID '{rid}' biçimi yanlış")
+        if rid in goruldu:
+            hata(f"{rid} birden fazla satırda")
+        goruldu.append(rid)
+        if not r["Başlık"]:
+            hata(f"{rid}: Başlık boş")
+        if not re.fullmatch(r"\d+\.\d+", r["Sürüm"]):
+            hata(f"{rid}: Sürüm '{r['Sürüm']}' biçimi yanlış (örn. 1.2)")
+        if r["Durum"] not in INDEX_DURUMLAR:
+            hata(f"{rid}: Durum '{r['Durum']}' geçersiz ({', '.join(sorted(INDEX_DURUMLAR))})")
+        if not TARIH.fullmatch(r["Kabul tarihi"]):
+            hata(f"{rid}: Kabul tarihi YYYY-MM-DD olmalı")
+        if r["Bağımlılıklar"] != "-":
+            for b in [x.strip() for x in r["Bağımlılıklar"].split(",")]:
+                if not re.fullmatch(REQ_ID, b):
+                    hata(f"{rid}: bağımlılık '{b}' geçersiz")
+        if not r["Dosya"].startswith(rid + "_") or not r["Dosya"].endswith(".md"):
+            hata(f"{rid}: Dosya '{r['Dosya']}' '{rid}_<kisa-ad>.md' biçiminde olmalı")
+        elif r["Durum"] == "kabul" and not (dosya.parent / r["Dosya"]).exists():
+            hata(f"{rid}: '{r['Dosya']}' bu klasörde yok")
+    if goruldu != sorted(goruldu):
+        hata("satırlar ID'ye göre sıralı olmalı")
+    # final/ klasöründe olup index'te olmayan req
+    for f in sorted(dosya.parent.glob("*.md")):
+        m = re.match(rf"({REQ_ID})_", f.name)
+        if m and m.group(1) not in goruldu:
+            hata(f"{f.name} final klasöründe ama index'te yok")
+
+
 # ---- giriş ---------------------------------------------------------------
 def lint_dosya(dosya, esik_cli, acikca_verildi):
     hatalar, uyarilar = [], []
     ad = dosya.name
-    if AD_TEKIL.fullmatch(ad):
+    if ad == "Req-index.md":
+        tur = "index"
+    elif AD_TEKIL.fullmatch(ad):
         tur = "tekil"
     elif AD_FIN.fullmatch(ad):
         tur = "capraz"
@@ -500,8 +617,8 @@ def lint_dosya(dosya, esik_cli, acikca_verildi):
         metin = dosya.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         return "HATA", [f"okunamadı: {e}"], []
-    esik = esik_bul(dosya, esik_cli)
-    {"tekil": lint_tekil, "capraz": lint_capraz, "req": lint_req}[tur](dosya, metin, esik, hatalar.append, uyarilar.append)
+    esik = config_bul(dosya, esik_cli)
+    {"tekil": lint_tekil, "capraz": lint_capraz, "req": lint_req, "index": lint_index}[tur](dosya, metin, esik, hatalar.append, uyarilar.append)
     return ("HATA" if hatalar else "TEMİZ"), hatalar, uyarilar
 
 

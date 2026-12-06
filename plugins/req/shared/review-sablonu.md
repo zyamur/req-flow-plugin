@@ -22,7 +22,8 @@ karar: [GECTI veya KALDI]
 
 ## Önceki bulguların takibi
 [Tur 1 ise yalnızca şu cümle: İlk tur, takip edilecek bulgu yok.]
-[Tur 2 ve sonrası ise önceki turun TÜM bulgularını içeren tablo:]
+[Önceki turda hiç bulgu yoksa ve FIN bulgusu da yoksa yalnızca şu cümle: Önceki turda bulgu yoktu.]
+[Tur 2 ve sonrası ise önceki turun TÜM bulgularını ve bu req'e ait FIN bulgularını (F1-02 gibi) içeren tablo:]
 
 | ID    | Durum     | Not |
 |-------|-----------|-----|
@@ -49,14 +50,15 @@ karar: [GECTI veya KALDI]
 | R[tur]-01 | [Bloklayan/Önemli/Öneri] | [rubrikteki kriter adı] | [bölüm veya madde no, örn. FR-02] | [somut sorun, alıntıyla] | [somut düzeltme önerisi] |
 
 ## Karar
-[GECTI veya KALDI]: Skor [x], eşik [80]. Bloklayan bulgu [sayı].
-Sonraki adım: [/req:update <REQ_ID> veya /req:finalize]
+[GECTI veya KALDI]: Skor [x], eşik [80]. Bloklayan bulgu [sayı], Önemli bulgu [sayı] (izin verilen [0]).
+Sonraki adım: [review SKILL.md 11. adımdaki tabloya göre: /req:finalize, /req:update <REQ_ID>, "Talep sahibinden cevap bekleniyor: …" ya da "Döngü: …"]
 ```
 
 ---
 
 ## B) Çapraz review — dosya adı: `FIN-<nn>.md`  (örn. `FIN-01.md`)
 
+Not: Başlıktaki `adaylar: [YB-003, YB-005]` listesinin köşeli parantezleri **kalır**; yalnızca içindeki ID'leri doldur.
 Bulgu ID'leri `F<n>-<sıra>` biçimindedir (`FIN-01` için `F1-01`, `F1-02`…) ve dosyanın tamamında benzersizdir.
 
 ```markdown
@@ -84,12 +86,14 @@ adaylar: [YB-003, YB-005]
 | **Toplam**        | [toplam] |
 
 ### Bulgular
+[Bulgu yoksa yalnızca şu cümle: Bulgu yok.]
+
 | ID    | Önem | Kriter | İlgili req | Konum | Sorun | Öneri |
 |-------|------|--------|------------|-------|-------|-------|
 | F1-01 | [..] | [..]   | [YB-001]   | [..]  | [..]  | [..]  |
 
 ### Karar
-[GECTI veya KALDI]: Skor [x], eşik [80]. Bloklayan bulgu [sayı].
+[GECTI veya KALDI]: Skor [x], eşik [80]. Bloklayan bulgu [sayı], Önemli bulgu [sayı] (izin verilen [0]).
 
 ## YB-005
 [aynı yapı: Skor tablosu, Bulgular, Karar]

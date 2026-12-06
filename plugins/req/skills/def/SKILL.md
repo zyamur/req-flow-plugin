@@ -41,13 +41,25 @@ Başlamadan önce `req-sablonu.md`, `soru-rehberi.md` ve `rubrik.md` dosyaların
 
 **Talep birden fazla ihtiyaç içeriyorsa** (örn. "uçak eklensin, silinsin ve raporlansın"), bunları ayrı req'ler olarak böl. Kullanıcıya hangisiyle başlamak istediğini sor. Diğerlerini en sonda "ayrıca `/req:def` ile tanımlanabilir" diye listele. Hepsini tek req'e koyma.
 
-### 2. Benzer req var mı kontrol et
-`drafts/` ve `final/` içindeki req'lerin `baslik` ve Amaç bölümlerine bak. Benzer bir req varsa kullanıcıya göster ve sor: "Bu yeni bir req mi, yoksa YB-00X'in güncellemesi mi?" Güncellemeyse dur ve `/req:update` öner.
+### 2. Benzer ve çelişen req var mı kontrol et
+`drafts/` ve `final/` içindeki req'leri oku.
+- **Benzer req:** `baslik` ve Amaç'ı yeni talebe çok yakın bir req varsa göster ve sor: "Bu yeni bir req mi, yoksa YB-00X'in güncellemesi mi?" Güncellemeyse dur ve `/req:update` öner.
+- **Çelişen req:** Yeni talep, kabul görmüş (`final/`) bir req'in bir kuralıyla çelişiyorsa (aynı aktöre yasaklanmış bir işi istemek, aynı durum için farklı davranış istemek gibi) bunu **görüşmeden önce** göster:
+  ```
+  Sekme: Çelişki
+  Bu talep YB-001'deki bir kuralla çelişiyor: "<kuralın metni>". Nasıl ilerleyelim?
+  Neden: İki kabul görmüş kural birbirini tutmazsa geliştirici hangisine uyacağını bilemez.
+
+  1. YB-001 değişmesin, talep ona uyacak şekilde daraltılsın
+  2. YB-001 de değişsin (ayrıca /req:update YB-001 gerekir)
+  3. Bilmiyorum, talep sahibine sorulsun
+  ```
+  İş kararıdır, öneri verme. Cevaba göre talebi ve Tur 0 özetini bir cümleyle güncelle (Tur 0'ı yeniden sorma). Kuralı req'in **Varsayımlar ve kısıtlar** bölümüne kısıt olarak yaz ve `bagimliliklar` alanına o req'i ekle. Bu soru 8 soruluk bütçeye sayılmaz.
 
 ### 3. Görüşme turları
 Mod: **Hızlı** (bu skill `/req:def-detayli` tarafından detaylı modda çağrılmadıysa).
 
-**Hızlı mod:** `soru-rehberi.md` → "Hızlı mod turları". Tur 0'dan sonra yalnızca **H1** ve **H2** turları; toplam **en fazla 8 soru**. Cevabı ilk mesajda ya da önceki cevaplarda olan soruyu sorma. Bütün sorularının önerisi olan turda **toplu kabul** sun. Sorulmayan önemli konuları "sorulmadı" notuyla Açık sorular bölümüne yaz. Gerekirse büyüklük uyarısını ver.
+**Hızlı mod:** `soru-rehberi.md` → "Hızlı mod turları". Tur 0'dan sonra **H1**, **H2** ve bütçe kaldıysa **H3**; toplam **en fazla 8 soru** (toplu kabulle geçilen tur 1 sayılır). Cevabı ilk mesajda ya da önceki cevaplarda olan soruyu sorma. Bütün sorularının önerisi olan turda **toplu kabul** sun. Bütçe bitince sorulamayan önemli konuları "sorulmadı" notuyla Açık sorular bölümüne yaz. Gerekirse büyüklük uyarısını ver.
 
 **Detaylı mod:** `soru-rehberi.md` → Tur 1-6, turda en fazla 4 soru.
 
@@ -65,12 +77,14 @@ Her iki modda geçerli kurallar:
 - **Soyut kural sorma, somut örnek kur:** gerçekçi değerlerle, her örnek tek bir noktayı sınasın.
 - **Talep sahibi ve kaynağı görüşmede sorma.** Bunlar taslak onayında künye olarak doldurulur.
 - Her soru: tek cümlelik soru + "Neden:" satırı + seçenekler. "Neden" satırı cevabın üründe neyi değiştireceğini kullanıcının iş diliyle söyler; rehberdeki yasaklı kelimeleri kullanma.
-- Öneri yalnızca seçeneklerde, bir kez, `(Recommended)` etiketiyle. Mümkünse AskUserQuestion kullan.
+- Öneri yalnızca seçeneklerde, bir kez, `(Recommended)` etiketiyle. **İş politikası kararlarında öneri verme** (rehbere bak). Mümkünse AskUserQuestion kullan.
 - **Bilinmeyeni uydurma:** "bilmiyorum" cevabı Açık sorular bölümüne yazılır. Kullanıcının kabul etmediği bir sayı ya da değer req'e girmez. Toplu kabul edilen öneriler kabul edilmiş sayılır.
 - Cevaplarda rehberdeki belirsiz kelimelerden biri geçerse ölçülebilir karşılığını sor (hızlı modda bu da 8 soruya dahildir).
 
 ### 4. Taslağı onaya sun
 `soru-rehberi.md` → **Taslak onayı** biçimiyle taslağı göster. En üstte künye (talep sahibi, kaynak) doldurulabilir olarak durur; ardından Amaç, FR listesi (Priority ile), kabul kriterleri, hata durumları ve açık sorular gelir.
+
+Taslağın sonunda **"Önerilerden gelenler"** başlığıyla, kullanıcının kendisi söylemediği ama toplu kabulle onayladığı değerleri ayrıca listele (uyarı metinleri, zaman aşımları, formatlar, bildirimler). Böylece kullanıcı neyi kendisinin söylediğini, neyi öneriden kabul ettiğini görür.
 
 Sor: "Bu haliyle yazayım mı? Künyeyi ya da herhangi bir maddeyi değiştirmek istersen yaz." Onay gelmeden dosyayı yazma.
 Künye boş kalırsa `talep_sahibi: Belirtilmedi` ve Kaynak bölümüne `Belirtilmedi.` yaz.
@@ -86,6 +100,7 @@ Künye boş kalırsa `talep_sahibi: Belirtilmedi` ve Kaynak bölümüne `Belirti
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" requirements/drafts/<dosya>` çalıştır.
 - `[HATA]` çıkarsa düzelt ve lint'i tekrar çalıştır, `[TEMİZ]` görene kadar devam et.
 - `~ uyarı: kabul kriteri olmayan FR` çıkarsa kendin AC uydurma. Kullanıcıya o FR için bir senaryo öner, onay alınca ekle.
+- Dil taraması uyarıları (`[S1 …]` – `[S7 …]`) için: ifade sorunuysa (S1-S6) metni düzelt; bir değer gerekiyorsa (S7 ölçütsüz NFR) kullanıcıya bir kez sor, bilmiyorsa ölçütü kaldırıp konuyu Açık sorular'a yaz. Taslağı dil uyarısıyla bırakma.
 
 ### 7. Bildir
 Kısa bir özet ver:

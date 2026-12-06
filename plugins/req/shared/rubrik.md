@@ -34,7 +34,7 @@ buradaki değerlerle çalışır. Bir değeri değiştirirsen `lint.py` içindek
 | Çakışma yok       | 25 | Kabul görmüş ya da aynı partideki bir req ile çelişiyor mu? |
 | Tekrar yok        | 25 | Aynı ihtiyaç başka bir req'te zaten karşılanmış mı? |
 | Bağımlılık        | 25 | Dayandığı req'ler `bagimliliklar` alanında belirtilmiş mi? |
-| Terim tutarlılığı | 25 | `sozluk.md` ile aynı terimleri aynı anlamda kullanıyor mu? |
+| Terim tutarlılığı | 25 | Aynı kavrama req'ler arasında farklı ad verilmiş mi (örn. "uçak" / "hava aracı")? `sozluk.md` varsa onunla da karşılaştır. |
 
 ### Puan basamakları (en fazla 25)
 
@@ -67,6 +67,9 @@ Aynı req'i iki kez review edince aynı skor çıkması için her bulgunun **kri
 | Amaçta sorun veya gerekçe yok, talep sahibi ya da kaynak yok | İzlenebilirlik |
 
 Notlar:
+- Req'in **Kapsam dışı** bölümünde açıkça sayılan bir konu bulgu değildir.
+- **Varsayımlar ve kısıtlar** bölümünde açıkça yazılmış bir varsayım (örn. "Varsayım: Bir vardiyada en fazla 3 izleyiciye yetki verilir; talep sahibi henüz onaylamadı.") bulgu değildir. Varsayım bir karardır ve req'te görünür durur.
+- Açık sorular bölümünde "cevap bekleniyor" olarak işaretlenmiş bir konu bulgu olmaya **devam eder** (cevap gelene kadar req bekler).
 - Eksik bir NFR (kapasite, süre) **Eksiksizlik**'tir; Uygulanabilirlik değildir.
 - "Yetki yalnızca arayüzde (buton gizlenerek) sağlanıyor, isteğin reddedileceği yazmıyor": tanımsız bir davranış olduğu için **Eksiksizlik**.
 
@@ -80,6 +83,29 @@ Notlar:
 | Amaçta çözülecek sorun yok | Önemli |
 | Davranış tanımlı, ama ifade, biçim ya da ayrıntı iyileştirilebilir | Öneri |
 | Künye eksik (talep sahibi, kaynak) | Öneri |
+
+### Çapraz mod: önem
+| Durum | Kriter | Önem |
+|-------|--------|------|
+| Kabul görmüş bir req'in kuralıyla doğrudan çelişki | Çakışma yok | Bloklayan |
+| Aynı partideki başka bir adayla çelişki | Çakışma yok | Önemli |
+| Aynı ihtiyaç kabul görmüş bir req'te birebir var | Tekrar yok | Bloklayan |
+| Kısmi örtüşme (aynı işin bir parçası iki req'te) | Tekrar yok | Önemli |
+| Dayandığı req `bagimliliklar` alanında yok | Bağımlılık | Öneri |
+| Aynı kavrama farklı ad ("uçak" / "hava aracı"), anlam aynı | Terim tutarlılığı | Öneri |
+| Aynı ad farklı anlamda kullanılmış | Terim tutarlılığı | Önemli |
+
+### Lint uyarıları
+`lint.py` req dosyasında `~ uyarı` satırları üretir. **Her uyarı bir bulgudur**; aşağıdaki tabloyla sınıflanır.
+Bir uyarının yanlış alarm olduğunu düşünüyorsan bulgu yazma, ama Özet bölümünde uyarıyı ve nedenini bir cümleyle belirt.
+
+| Uyarı | Kriter | Önem |
+|-------|--------|------|
+| kabul kriteri olmayan FR | Test edilebilirlik | Bloklayan |
+| S1 belirsiz kelime, S2 kaçış ifadesi, S3 ucu açık ifade, S4 mutlak ifade | Netlik | FR/NFR/ERR'de davranışı belirsiz bırakıyorsa Önemli; Amaç ya da AC metnindeyse Öneri |
+| S5 birden fazla yetenek | Netlik | Öneri |
+| S6 çeviri kalıbı | Netlik | Öneri |
+| S7 ölçütsüz NFR | Netlik | Önemli |
 
 ### Bir konu, bir bulgu
 - Aynı sorunu iki bulguya bölme; iki ayrı sorunu tek bulguda birleştirme.
@@ -104,8 +130,11 @@ Her zaman **Bloklayan** sayılan durumlar:
 ## Karar kuralı
 
 ```
-GECTI  ⇔  skor ≥ eşik  VE  hiç "Bloklayan" bulgu yok
+GECTI  ⇔  skor ≥ eşik  VE  hiç "Bloklayan" bulgu yok  VE  "Önemli" bulgu sayısı ≤ izin verilen
 KALDI  ⇔  diğer her durum
 ```
 
-Eşik `requirements/req.config.json` içindeki `esik` alanından okunur (varsayılan 80).
+- Eşik `requirements/req.config.json` içindeki `esik` alanından okunur (varsayılan 80).
+- İzin verilen Önemli bulgu sayısı `max_onemli` alanından okunur (varsayılan **0**).
+- Neden Önemli sınırı var: Önemli bulgu, "geliştirici bir davranışı kendisi kararlaştırmak zorunda" demektir. Puan tek başına bunu yakalamaz; aynı kriterde 6 Önemli bulgu yalnızca 15 puan düşürür.
+- Cevabı bilinmeyen bir konu req'i bekletir. Beklemeden çıkmanın üç yolu vardır: konu **cevaplanır**, **kapsam dışına alınır** ya da **varsayım olarak yazılır**. Bulguya katılınmıyorsa **gerekçeyle reddedilir**. Bunların hepsi `/req:update` ile yapılır.

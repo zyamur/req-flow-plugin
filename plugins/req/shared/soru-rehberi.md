@@ -34,21 +34,33 @@ kullanıcının **işini, sorununu ve somut durumlarını** anlayıp gereksinimi
 
 ### Hızlı mod turları
 Önce kullanıcının ilk mesajını ve önceki cevaplarını tara; cevabı belli olan soruyu **sorma** ve sayıya katma.
-Aşağıdaki sorular öncelik sırasıyla listelenmiştir; sınır dolarsa sondakiler atlanır.
 
-**H1: İş ve ana senaryo** (en fazla 4 soru)
-1. Sorun: Bugünkü yöntemde en çok ne sorun çıkıyor? (Tur 1)
-2. Ana senaryo: <Aktör> hangi durumda, hangi bilgilerle <işlemi> yapar? (Tur 2'nin Tetikleyici ve Adımlar sorularının birleşimi)
-3. Kim: <İşlemi> kimler yapabilir, kimler yalnızca görür? (Tur 2)
-4. Başarı ölçütü: Konuya en uygun **tek** ölçüt; süre ya da kapasite (Tur 4)
+**Soru sayımı:** Kullanıcının cevapladığı her soru 1 sayılır. Toplu kabulle geçilen bir tur, içinde kaç öneri olursa olsun **1** sayılır; kullanıcı "tek tek" derse içindeki her soru ayrı sayılır.
+**Bütçeyi kullan:** 8 sorunun hepsini kullanmak zorunda değilsin, ama H1 ve H2'den sonra bütçe kaldıysa H3'e geç. Konu kapanmadan "sorulmadı" yazmak son çaredir.
 
-**H2: Örnekler ve sınır** (en fazla 4 soru)
-1. Normal akış için önerdiğin kabul kriteri doğru mu? (Tur 3, normal akış)
-2. En riskli 1-2 istisna örneği (Tur 3; genellikle geçersiz girdi ve tekrar eden kayıt)
-3. Kapsam dışı (çoklu seçim) (Tur 5)
+**H1: İş ve ana senaryo** (4 soru)
+1. Sorun: Bugün bu iş nasıl yapılıyor, en çok ne sorun çıkıyor ve bunun sonucu ne oluyor? (Tur 1'in üç sorusu tek soruda)
+2. Ana senaryo: <Aktör> hangi durumda, hangi bilgilerle <işlemi> yapar? (Tur 2: Tetikleyici + Adımlar)
+3. Kim: <İşlemi> kimler yapabilir, sonucu kimler görür? (Tur 2; iş politikası: öneri yok)
+4. Başarı ölçütü: Konuya göre süre **ya da** kapasite; diğeri H3'e kalır (Tur 4)
 
-**Toplu kabul:** Bir turdaki bütün soruların `(Recommended)` seçeneği varsa (H2 genellikle böyledir), önce soruları ve önerilen cevapları kısa bir tablo halinde göster, sonra tek bir soru sor:
+**H2: Örnekler ve sınır** (genellikle tek toplu kabul)
+1. Normal akış: önerdiğin kabul kriteri doğru mu? Öneriye **işlemden sonra olanları** da yaz (bildirim, kayıt, ekranda görünen); seçeneklere "Başka bir sonuç da olmalı" ekle.
+2. Girdi biçimi (yalnızca kullanıcı bir bilgi giriyorsa): girilen her bilginin formatı (örn. çağrı kodu "3 harf + 1-4 rakam", koordinat "ondalık derece"). Teknik konu: öneri ver.
+3. En riskli 2 istisna örneği (Tur 3; genellikle geçersiz girdi ve tekrar eden kayıt)
+4. Kapsam dışı (çoklu seçim, iş kararı: öneri yok, toplu kabulün dışında sor) (Tur 5)
+
+**H3: Kalan bütçe** (8'e kadar; öncelik sırasıyla, konuya uymayanı atla)
+1. H1'de sorulmayan ikinci başarı ölçütü (süre ya da kapasite) ve sınır aşılınca ne olacağı
+2. Yetkisiz istek: yetkisi olmayan biri işlemi denerse sistem ne yapmalı (istek reddi; yalnızca düğmenin gizlenmesi yetmez)
+3. Eksik ya da boş girdi
+4. Bağımlı bir sistemin yanıt vermemesi
+5. İşlemin zaten yapılmış olması (örn. zaten iptal edilmiş sipariş)
+Bunlar genellikle somut örnek sorularıdır; hepsinin önerisi varsa tek toplu kabulle sor.
+
+**Toplu kabul:** Bir turdaki bütün soruların `(Recommended)` seçeneği varsa, önce soruları ve önerilen cevapları kısa bir tablo halinde göster, sonra tek bir soru sor:
 ```
+Sekme: Öneriler
 Önerilerin hepsi uygun mu?
 Neden: Uygunsa bu turu tek seferde geçeriz; değilse soruları tek tek sorarım.
 
@@ -56,10 +68,11 @@ Neden: Uygunsa bu turu tek seferde geçeriz; değilse soruları tek tek sorarım
 2. Tek tek cevaplamak istiyorum
 ```
 
-**Sorulmayan konular:** Hızlı modda sorulmayan önemli konuları Açık sorular bölümüne yaz. Örnek: "Kapasite: aynı anda en fazla kaç uçak gösterileceği sorulmadı." Review bunları yakalar, update'te netleşir.
+**Sorulmayan konular:** Bütçe bittiği için sorulamayan önemli konuları Açık sorular bölümüne "sorulmadı" notuyla yaz. Örnek: "Kapasite: aynı anda en fazla kaç uçak gösterileceği sorulmadı." Bunlar review'de Önemli bulgu olur ve req'i `/req:update` turuna gönderir.
 
-**Büyüklük uyarısı:** H2'den sonra 4'ten fazla FR ya da 4'ten fazla açık soru varsa taslağı göstermeden önce sor:
+**Büyüklük uyarısı:** Hızlı modun sonunda 4'ten fazla FR varsa, ya da kullanıcının "bilmiyorum" dediği 4'ten fazla konu varsa ("sorulmadı" notları sayılmaz) taslağı göstermeden önce sor:
 ```
+Sekme: Bölme
 Bu talep tek bir req için büyük görünüyor. Bölelim mi?
 Neden: Küçük parçalar daha hızlı netleşir ve ayrı ayrı teslim edilebilir.
 
@@ -83,6 +96,12 @@ Neden: <Cevabın üründe neyi belirleyeceği, kullanıcının iş diliyle, tek 
 
 - **Soru tek cümledir.** Öneri, karar ya da kapsam notu soru cümlesine girmez.
 - **Öneri yalnızca seçeneklerde görünür,** bir kez ve `(Recommended)` etiketiyle.
+- **İş politikası kararlarında öneri verme.** Ücret, iade, ceza, müşteriden istenecek bilgi, kimin neye yetkili olacağı gibi konular işin sahibinin kararıdır: seçenekleri tarafsız sun, hiçbirini `(Recommended)` yapma. Bu sorulara her zaman şu iki seçeneği de ekle: **"Bilmiyorum, talep sahibine sorulsun"** ve **"Bu teslimin dışında kalsın"**.
+- **Ölçüm değerleri** (kapasite, hacim, kaç adet): yalnızca alanda yaygın kabul görmüş bir değer varsa öneri ver; yoksa önerisiz sor ve "Bilmiyorum" seçeneği ekle. Değer uydurma.
+- Teknik ya da yerleşik pratiği olan konularda (girdi formatı, yanıt süresi, hata mesajı davranışı) öneri ver.
+- **Toplu kabul ve iş politikası:** Bir turda önerisiz (iş politikası) bir soru varsa onu ayrı sor; turun geri kalanını toplu kabulle sor.
+- **Önerdiğin davranış eksiksiz olsun.** Tekrar deneme, bekleme ya da zaman aşımı öneriyorsan sınırını da yaz: kaç kez, ne kadar süre, sonra ne olur. Eksik bir öneri, bir sonraki review'de yeni bir bulgu doğurur.
+- **Kullanıcının kabul ettiği bir formatın tanımından çıkan sınırlar** kabul edilmiş sayılır. Örnek: "ondalık derece" kabul edildiyse enlem -90..90 aralığı ayrıca sorulmaz.
 - **Seçenek başlığı 2-5 kelimedir.** Açıklaması tek satırı geçmez.
 - **Sekme etiketi** (AskUserQuestion `header`) en fazla 12 karakterlik bir isimdir: "Bugün", "Tetikleyici", "Tekrar kayıt".
 - AskUserQuestion'da soru ile "Neden:" satırını `question` alanına iki satır olarak yaz. Bir turda en fazla 4 soru sor.
@@ -123,11 +142,12 @@ Kullanıcıya **cevabının üründe neyi değiştireceğini** söyle. Süreç d
 
 ### Tur 0: Doğru anladım mı? (soru değil, özet)
 ```
+Sekme: Özet
 Doğru anladım mı?
 <2-3 cümle: kim, neyi, ne için istiyor. Tahmin edilen kısımlar "(tahmin)" ile işaretli.>
 Bu req yalnızca <X>'i kapsıyor. <Y> ve <Z> ayrı req olarak tanımlanabilir.
 ```
-Seçenekler: "Doğru" / "Düzeltmek istiyorum". "Neden" satırı yok.
+Seçenekler: "Doğru" / "Düzeltmek istiyorum". "Neden" satırı yok. Tur 0 soru sayısına katılmaz.
 
 ### Tur 1: Bugünkü durum → Amaç, Varsayımlar
 Kullanıcının işini ve sorununu anla. Özellik sorma.
@@ -149,7 +169,7 @@ Job story mantığıyla sor: hangi durumda, ne yapmak için, sonunda ne elde etm
 | Tetikleyici | <Aktör> hangi durumda <işlemi> yapar? | Cevabına göre özelliğin ekranda ne zaman ve nereden açılacağı belli olacak. |
 | Adımlar | <İşlem> sırasında <aktör> hangi bilgileri girer ya da seçer? | Ekranın hangi bilgileri isteyeceği buna göre belirlenecek. |
 | Sonrası | <İşlem> bittikten sonra <aktör> ne yapmak ister? | Cevabına göre işlemin sonunda ekranda ne görünmesi gerektiği belli olacak. |
-| Kim | <İşlemi> kimler yapabilir, kimler yalnızca görür? | Cevabına göre hangi kullanıcıların bu düğmeyi göreceği belli olacak. |
+| Kim | <İşlemi> kimler yapabilir, kimler yalnızca görür? | Cevabına göre işlemi kimin yapabileceği ve yetkisi olmayan birinin denemesinin nasıl reddedileceği belli olacak. |
 
 Cevaplardan FR'leri çıkar. Her FR tek bir yetenek olsun ve şu kalıba uysun:
 `[<Tetikleyici>-dığında,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
@@ -163,6 +183,7 @@ Her örnek gerçekçi değerler taşır (çağrı kodu, koordinat, kullanıcı a
 
 | Durum | Örnek soru (uçak) |
 |-------|-------------------|
+| İşlem zaten yapılmış | TK1923 az önce eklendi; operatör sayfayı yenilemeden tekrar "Ekle"ye basarsa ne olmalı? |
 | Normal akış | Operatör TK1923'ü 41.01, 28.97'ye ekledi. Haritada ne görmeli? |
 | Tekrar eden kayıt | TK1923 zaten haritadayken biri aynı kodla tekrar eklerse ne olmalı? |
 | Geçersiz girdi | Operatör enleme 95 yazarsa ne olmalı? |
@@ -176,6 +197,7 @@ Her örnek gerçekçi değerler taşır (çağrı kodu, koordinat, kullanıcı a
 - Kullanıcının cevabı bir **kural** olur. Normal akış örnekleri **AC** (Given/When/Then), istisna örnekleri **ERR** (Eğer … olursa sistem …) olarak yazılır.
 - Kullanıcı cevaplayamazsa örnek **Açık sorular** bölümüne gider.
 - Her FR için en az bir örnek kur; böylece her FR'nin en az bir AC'si olur.
+- Yetki kuralı için AC, yetkisiz isteğin **reddedildiğini** sınasın; yalnızca düğmenin görünmemesini sınayan AC yetmez.
 
 ### Tur 4: Başarı ölçütü → Fonksiyonel olmayan gereksinimler, AC'lerin "Then" kısmı
 Volere fit criterion: özelliğin işe yaradığı **ölçülerek** anlaşılmalı.

@@ -9,14 +9,17 @@ Bu repo hem plugin'in kendisini (`plugins/req/`) hem de onu kurmaya yarayan mark
               (skor ≥ 80 ve bloklayan bulgu yok olana kadar döner)
 ```
 
-| Komut | Durum |
-|-------|-------|
-| `/req:review`   | hazır |
-| `/req:def`      | hazır (hızlı, en fazla 8 soru) |
-| `/req:def-detayli` | hazır (ayrıntılı görüşme) |
-| `/req:update`   | yapılacak |
-| `/req:finalize` | yapılacak |
-| `/req:create`   | yapılacak |
+| Komut | Ne yapar |
+|-------|----------|
+| `/req:def <talep>` | Kısa bir görüşmeyle (en fazla 8 soru) tek bir req yazar |
+| `/req:def-detayli <talep>` | Aynısını altı turlu ayrıntılı görüşmeyle yapar |
+| `/req:review <ID>` | Req'i rubriğe göre puanlar; GECTI/KALDI kararı verir |
+| `/req:update <ID> [cevaplar]` | Bulguları düzeltir; gerekeni sorar; Değişiklik geçmişine yazar |
+| `/req:finalize [ID...]` | Geçenleri kabul görmüş req'lerle çapraz kontrol eder, onayla `final/`'e alır |
+| `/req:create [konu]` | Kabul görmüş req'lerden eksik gereksinim adayları önerir |
+
+**Geçme kuralı:** skor ≥ 80, Bloklayan bulgu yok, Önemli bulgu yok (`req.config.json` → `esik`, `max_onemli`).
+Bilinmeyen bir konu req'i bekletir; `/req:update` ile **cevaplanır**, **kapsam dışına alınır** ya da **varsayım olarak yazılır**.
 
 ## Kurulum (herhangi bir bilgisayarda)
 
@@ -42,7 +45,7 @@ Gereksinimlerini tutacağın projede şu yapıyı oluştur:
 
 ```
 requirements/
-  req.config.json   {"bas_harf": "YB", "esik": 80}
+  req.config.json   {"bas_harf": "YB", "esik": 80, "max_onemli": 0}
   drafts/           henüz kabul görmemiş req'ler
   reviews/          review çıktıları (YB-001_R1.md, FIN-01.md)
   final/            kabul görmüş req'ler + Req-index.md
