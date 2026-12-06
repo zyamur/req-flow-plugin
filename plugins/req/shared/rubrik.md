@@ -1,5 +1,9 @@
 # Rubrik
 
+Kriterler ISO/IEC/IEEE 29148'in tek bir gereksinim için tanımladığı özelliklere dayanır
+(gerekli, tekil, belirsiz olmayan, doğrulanabilir, eksiksiz, uygulanabilir, izlenebilir).
+Ayrıntı ve kaynaklar: `soru-rehberi.md` → Dayanak.
+
 Bu dosya puanlama kurallarının TEK kaynağıdır. `/req:review` ve `scripts/lint.py`
 buradaki değerlerle çalışır. Bir değeri değiştirirsen `lint.py` içindeki sabitleri de güncelle.
 
@@ -7,9 +11,9 @@ buradaki değerlerle çalışır. Bir değeri değiştirirsen `lint.py` içindek
 
 | Kriter             | En fazla | Sorduğu soru |
 |--------------------|----------|--------------|
-| Netlik             | 20 | "Hızlı", "kolay", "uygun", "kullanıcı dostu" gibi ölçülemeyen ifade var mı? |
+| Netlik             | 20 | "Hızlı", "kolay", "uygun", "kullanıcı dostu" gibi ölçülemeyen ifade var mı? Her FR tek bir yetenek mi anlatıyor? |
 | Test edilebilirlik | 20 | Her fonksiyonel maddenin doğrulanabilir bir kabul kriteri var mı? |
-| Eksiksizlik        | 20 | Hata durumları, kenar senaryolar, yetkiler, veri sınırları ele alınmış mı? |
+| Eksiksizlik        | 20 | Hata durumları, kenar senaryolar, yetkiler, veri sınırları, varsayımlar ve kısıtlar ele alınmış mı? |
 | Uygulanabilirlik   | 20 | Teknik ve kapsam olarak gerçekçi mi, tek bir req'e sığıyor mu? |
 | İzlenebilirlik     | 20 | Talep sahibi, kaynak ve gerekçe yazılı mı? |
 

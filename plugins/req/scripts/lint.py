@@ -362,7 +362,7 @@ def lint_capraz(dosya, metin, esik, hata, uyari):
 # ---- req dosyası ------------------------------------------------------------
 REQ_ALANLAR = ["id", "baslik", "durum", "surum", "son_skor", "talep_sahibi", "tarih", "bagimliliklar"]
 REQ_DURUMLAR = {"taslak", "review", "guncellendi", "kabul", "red"}
-REQ_BOLUMLER = ["Amaç", "Kapsam", "Aktörler", "Fonksiyonel gereksinimler",
+REQ_BOLUMLER = ["Amaç", "Kapsam", "Aktörler", "Varsayımlar ve kısıtlar", "Fonksiyonel gereksinimler",
                 "Fonksiyonel olmayan gereksinimler", "Kabul kriterleri", "Hata durumları",
                 "Açık sorular", "Kaynak", "Değişiklik geçmişi"]
 PRIORITY = {"Must", "Should", "Could", "Won't"}
@@ -440,7 +440,7 @@ def lint_req(dosya, metin, esik, hata, uyari):
     if basliklar != REQ_BOLUMLER:
         hata(f"bölümler tam olarak şu sırada olmalı: {' → '.join(REQ_BOLUMLER)}; bulunan: {' → '.join(basliklar) or '(yok)'}")
     d = dict(secs)
-    for b in ["Amaç", "Aktörler", "Açık sorular", "Kaynak"]:
+    for b in ["Amaç", "Aktörler", "Varsayımlar ve kısıtlar", "Açık sorular", "Kaynak"]:
         if b in d and not ilk_satir(d[b]):
             hata(f"{b} bölümü boş")
     if "Kapsam" in d:

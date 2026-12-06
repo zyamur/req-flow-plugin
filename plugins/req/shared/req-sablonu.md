@@ -14,6 +14,12 @@ Tablo hücrelerinde `|` karakteri kullanma. Köşeli parantezli yerleri doldur, 
 | `bagimliliklar` | `[]` veya `[YB-000, YB-004]` |
 | Priority | Must, Should, Could, Won't (MoSCoW) |
 
+## FR yazım kalıbı
+
+Her FR tek bir yetenek anlatır: `[Ne zaman <tetikleyici>,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
+Örnek: "Operatör çağrı kodu ve koordinat girerek haritaya uçak ekleyebilmeli."
+Hata durumları EARS kalıbıyla düşünülür: "Eğer <durum> olursa sistem <davranış>."
+
 ## ID kuralları
 
 - FR-01, FR-02 … fonksiyonel gereksinimler
@@ -47,7 +53,12 @@ bagimliliklar: []
 - [Bu req'te özellikle YAPILMAYACAKLAR; yoksa: Belirtilmedi.]
 
 ## Aktörler
-- [Kim kullanıyor, kim etkileniyor]
+- [Kim kullanıyor, kim etkileniyor, kim neyi yapabilir]
+
+## Varsayımlar ve kısıtlar
+- Varsayım: [req'in doğru olması için var kabul edilen şey]
+- Kısıt: [uyulması gereken teknik veya kurumsal sınır]
+[Yoksa yalnızca: Varsayım veya kısıt yok.]
 
 ## Fonksiyonel gereksinimler
 | ID    | Gereksinim | Priority |

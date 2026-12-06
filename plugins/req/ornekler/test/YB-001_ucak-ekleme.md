@@ -23,6 +23,9 @@ Operatörün harita üzerinde uçakları görebilmesi için haritaya uçak eklen
 ## Aktörler
 - Operatör
 
+## Varsayımlar ve kısıtlar
+Varsayım veya kısıt yok.
+
 ## Fonksiyonel gereksinimler
 | ID    | Gereksinim | Priority |
 |-------|------------|----------|

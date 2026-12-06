@@ -19,12 +19,13 @@ Asıl iş dosya yazmak değil, **doğru soruları sormaktır**. Review'in sonrad
 | Dosya | Ne için |
 |-------|---------|
 | `${CLAUDE_PLUGIN_ROOT}/shared/req-sablonu.md` | Çıktının birebir formatı, ID kuralları, izinli değerler |
-| `${CLAUDE_PLUGIN_ROOT}/shared/rubrik.md` | Review'in neye bakacağı; sorularını buna göre sor |
+| `${CLAUDE_PLUGIN_ROOT}/shared/soru-rehberi.md` | **Soruların biçimi, Türkçe yazım kuralları, tur sırası ve soru bankası** |
+| `${CLAUDE_PLUGIN_ROOT}/shared/rubrik.md` | Review'in neye bakacağı |
 | `${CLAUDE_PLUGIN_ROOT}/scripts/lint.py` | Format denetimi |
 | `${CLAUDE_PROJECT_DIR}/requirements/req.config.json` | `bas_harf` (ID ön eki, örn. YB) |
 | `${CLAUDE_PROJECT_DIR}/requirements/sozluk.md` | Varsa: terimleri buradaki gibi kullan |
 
-Başlamadan önce `req-sablonu.md` ve `rubrik.md` dosyalarını oku. Formatı ezberden yazma.
+Başlamadan önce `req-sablonu.md`, `soru-rehberi.md` ve `rubrik.md` dosyalarını oku. Formatı ve soruları ezberden yazma.
 
 **Python komutu:** `python3` yazan her yerde sistemde çalışanı kullan. Önce `python3`, olmazsa `python`, o da olmazsa `py -3` dene (Windows'ta genellikle `python` çalışır).
 
@@ -33,9 +34,7 @@ Başlamadan önce `req-sablonu.md` ve `rubrik.md` dosyalarını oku. Formatı ez
 ## Adımlar
 
 ### 1. Talebi anla ve geri söyle
-Kullanıcının talebini 2-3 cümleyle kendi kelimelerinle özetle ve "Bunu mu demek istedin?" diye sor. Özette şunlar olsun:
-- Kim, neyi, neden istiyor (tahmin ettiğin kısımları "tahminim:" diye işaretle)
-- Bu req'in sınırı: tek bir ihtiyaç mı?
+`soru-rehberi.md` → Tur 0 biçimiyle talebi özetle ve "Doğru anladım mı?" diye sor.
 
 **Talep birden fazla ihtiyaç içeriyorsa** (örn. "uçak eklensin, silinsin ve raporlansın"), bunları ayrı req'ler olarak böl. Kullanıcıya hangisiyle başlamak istediğini sor. Diğerlerini en sonda "ayrıca `/req:def` ile tanımlanabilir" diye listele. Hepsini tek req'e koyma.
 
@@ -43,24 +42,14 @@ Kullanıcının talebini 2-3 cümleyle kendi kelimelerinle özetle ve "Bunu mu d
 `drafts/` ve `final/` içindeki req'lerin `baslik` ve Amaç bölümlerine bak. Benzer bir req varsa kullanıcıya göster ve sor: "Bu yeni bir req mi, yoksa YB-00X'in güncellemesi mi?" Güncellemeyse dur ve `/req:update` öner.
 
 ### 3. Soru-cevap turları
-Şablonun bölümlerini doldurmak için sorular sor. Kurallar:
-- **Bir turda en fazla 4 soru** sor. Mümkünse AskUserQuestion aracını kullan, seçenekli sor.
-- **Her soruda bir öneri ver.** Örneğin "Koordinat formatı ne olsun? Önerim: WGS84 ondalık derece (enlem -90..90, boylam -180..180)". Kullanıcı öneriyi kabul edebilir ya da kendi cevabını yazabilir.
+Soruları **`soru-rehberi.md`'deki biçim ve Türkçe kurallarıyla** sor, turları oradaki sırayla (A → G) ilerlet. Özetle:
+- Her soru: tek cümlelik soru, altında "Neden:" satırı, ardından seçenekler.
+- Öneri yalnızca seçeneklerde, bir kez ve `(Recommended)` etiketiyle.
+- Bir turda en fazla 4 soru. Mümkünse AskUserQuestion aracını kullan.
+- Cevabı zaten belli olan soruyu sorma.
 - **Cevabı bilinmeyen bir şeyi uydurma.** Kullanıcı "bilmiyorum" ya da "sonra bakarız" derse o konuyu **Açık sorular** bölümüne yaz.
-- Öneri olarak verdiğin bir sayı ya da değer, kullanıcı kabul etmeden req'e girmez.
-
-Turları aşağıdaki sırayla ilerlet. Bir bölümün cevabı zaten belliyse o bölüm için soru sorma.
-
-| Tur | Konu | Review'de hangi kritere gider |
-|-----|------|------------------------------|
-| A | Amaç ve gerekçe (neden gerekli, hangi sorunu çözüyor), talep sahibi (kişi veya ekip adı; baş harf değil), kaynak (toplantı, tarih, ticket no) | İzlenebilirlik |
-| B | Aktörler ve yetkiler (kim yapabilir, kim yalnızca görür), kapsam içi ve **kapsam dışı** (komşu işlerden hangileri bu req'e dahil değil) | Eksiksizlik |
-| C | Fonksiyonel gereksinimler: her biri tek bir yetenek, aktörü belli, Priority'si (Must/Should/Could/Won't) seçili | Netlik, Uygulanabilirlik |
-| D | Veri ve sınırlar: girdi formatları, değer aralıkları, en fazla/en az sayılar; ölçülebilir NFR'ler (süre, kapasite) | Netlik, Eksiksizlik |
-| E | Hata durumları: geçersiz girdi, sınır aşımı, yetkisiz kullanıcı, olmayan kayıt; her biri için beklenen davranış | Eksiksizlik |
-| F | Kabul kriterleri: **her FR için en az bir** Given/When/Then senaryosu. Bunları sen öner, kullanıcı onaylasın | Test edilebilirlik |
-
-**Belirsiz kelime avı:** Kullanıcının cevaplarında "hızlı", "kolay", "kullanıcı dostu", "uygun", "esnek", "gerektiğinde", "vb.", "gibi" kelimelerini görürsen hemen ölçülebilir karşılığını sor. Örneğin: "'Hızlı' derken kaç saniye?"
+- Kullanıcının kabul etmediği bir sayı ya da değer req'e girmez.
+- Cevaplarda rehberdeki belirsiz kelimelerden biri geçerse ölçülebilir karşılığını sor.
 
 ### 4. Taslağı onaya sun
 Dosyayı yazmadan önce kullanıcıya şunları kısa bir özet halinde göster:
@@ -100,3 +89,4 @@ Sonraki adım: /req:review YB-002
 - Req'i kendin puanlama ya da "review'den geçer" deme. Puanlama `/req:review`'in işi.
 - `talep_sahibi` alanına `bas_harf` değerini yazma. Bu alan talebi yapan kişinin ya da ekibin adıdır.
 - Şablonda olmayan bir bölüm ekleme.
+- Soru metnine öneri, karar ya da kapsam notu sıkıştırma. Hitap kullanma ("sizden", "senin").

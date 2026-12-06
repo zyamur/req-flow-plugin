@@ -10,6 +10,7 @@ skills/def/SKILL.md          /req:def
 skills/review/SKILL.md       /req:review
 shared/rubrik.md             puanlama kuralları (tek kaynak)
 shared/req-sablonu.md        req dosyası formatı ve ID kuralları
+shared/soru-rehberi.md       /req:def soru biçimi, Türkçe yazım kuralları, soru bankası, dayanak
 shared/review-sablonu.md     review çıktı formatları (tekil ve FIN)
 scripts/lint.py              req, review ve FIN format denetimi (yalnızca standart Python)
 ornekler/test/               test için bilerek eksik bırakılmış örnek req (YB-001)
