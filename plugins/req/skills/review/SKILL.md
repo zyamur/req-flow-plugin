@@ -49,11 +49,12 @@ Her çalıştırmanın başında `rubrik.md`, `review-sablonu.md` ve `req-sablon
 
 1. **Req'i bul.** ID'yi `drafts/` içinde `<ID>_*.md` olarak ara. Bulamazsan `final/` içine bak. Hiçbir yerde yoksa dur ve kullanıcıya söyle.
 2. **Req'in formatını kontrol et.** `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" <req dosyası>` çalıştır. `[HATA]` çıkarsa review yapma, hataları kullanıcıya göster ve `/req:update` öner. `~ uyarı` satırları review'i durdurmaz. **Uyarıları not al:** 5. adımda her biri `rubrik.md` → "Lint uyarıları" tablosuyla bir bulguya dönüşür.
+2b. **Req değişti mi?** Req'in başlığında `durum: review` yazıyorsa req son review'den beri **değişmemiştir** (update her değişiklikte `durum: guncellendi` yapar). Bu durumda yeni tur açma, dosya yazma: son review'in kararını ve "Sonraki adım"ını aynen bildir ve "Req son review'den beri değişmedi; önceki sonuç geçerli." de. Kullanıcı açıkça "yeniden puanla" derse bu adımı atla.
 3. **Tur numarasını belirle.** `reviews/<ID>_R*.md` dosyalarını say. Yeni tur = en büyük numara + 1. Hiç dosya yoksa tur 1'dir.
 4. **Önceki turu takip et** (tur > 1 ise). Önceki tekil review'in Bulgular tablosundaki HER ID için ve `reviews/FIN-*.md` dosyalarında bu req'e ait her bulgu (F1-02 gibi) için req'e bak ve durumunu belirle: Çözüldü, Kısmen, Çözülmedi veya Gerekçeyle reddedildi. Req'in Değişiklik Geçmişi bölümündeki notları oku, ama update'in "çözdüm" demesine güvenme, metni kendin kontrol et.
    - Çözülmemiş ya da kısmen çözülmüş her bulguyu bu turda yeni bir ID ile tekrar yaz ve takip tablosundaki Not sütununda bu yeni ID'yi belirt.
    - Gerekçeyle reddedilmiş bir bulguyu, gerekçe makulse tekrar açma.
-5. **Değerlendir.** Önce 2. adımdaki lint uyarılarını bulguya çevir. Sonra rubrikteki beş kriteri sırayla ele al ve lint'in yakalayamadığı anlam sorunlarını bul. Her sorun için bir bulgu yaz:
+5. **Değerlendir.** Önce 2. adımdaki lint uyarılarını bulguya çevir. Req'in `bagimliliklar` alanındaki ve `final/` içindeki kabul görmüş req'leri de oku: onların bir kuralıyla çelişki varsa bu, Uygulanabilirlik kriterinde **Bloklayan** bir bulgudur (rubrik). Sonra rubrikteki beş kriteri sırayla ele al ve lint'in yakalayamadığı anlam sorunlarını bul. Her sorun için bir bulgu yaz:
    - **ID:** `R<tur>-<iki haneli sıra>`, örneğin `R2-01`.
    - **Sorun:** Somut olmalı ve req'ten alıntı içermeli. "Belirsiz ifadeler var" yetmez, `"hızlı görünmeli" ölçülemiyor` yazılmalı.
    - **Öneri:** Uygulanabilir olmalı. "Netleştirilmeli" yetmez, `"< 1 sn içinde görünür" olarak yazılmalı` gibi somut bir öneri gerekir.

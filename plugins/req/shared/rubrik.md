@@ -63,8 +63,8 @@ Aynı req'i iki kez review edince aynı skor çıkması için her bulgunun **kri
 | Req'te **hiç yazılmamış** bir davranış, durum, hata, veri sınırı, kapasite, süre, yetki kuralı, varsayım ya da kapsam dışı | Eksiksizlik |
 | **Yazılmış** bir ifade ölçülemiyor, birden fazla anlama geliyor, tek FR'de birden fazla yetenek var ya da şablonun yasakladığı bir kalıp kullanılmış | Netlik |
 | **Var olan** bir AC'nin Then kısmı gözlemlenemiyor, AC bağlı olduğu FR'nin söylediğini doğrulamıyor ya da bir FR'nin hiç AC'si yok | Test edilebilirlik |
-| Req teknik olarak yapılamaz, kendi içinde çelişiyor ya da tek bir req için fazla büyük | Uygulanabilirlik |
-| Amaçta sorun veya gerekçe yok, talep sahibi ya da kaynak yok | İzlenebilirlik |
+| Req teknik olarak yapılamaz, kendi içinde çelişiyor, **kabul görmüş bir req'in kuralıyla çelişiyor** ya da tek bir req için fazla büyük | Uygulanabilirlik |
+| Amaçta sorun veya gerekçe yok, talep sahibi ya da kaynak yok, req'in dayandığı bir req `bagimliliklar` alanında yok | İzlenebilirlik |
 
 Notlar:
 - Req'in **Kapsam dışı** bölümünde açıkça sayılan bir konu bulgu değildir.
@@ -83,6 +83,7 @@ Notlar:
 | Amaçta çözülecek sorun yok | Önemli |
 | Davranış tanımlı, ama ifade, biçim ya da ayrıntı iyileştirilebilir | Öneri |
 | Künye eksik (talep sahibi, kaynak) | Öneri |
+| `bagimliliklar` alanında eksik req | Öneri |
 
 ### Çapraz mod: önem
 | Durum | Kriter | Önem |
@@ -124,6 +125,7 @@ Bir uyarının yanlış alarm olduğunu düşünüyorsan bulgu yazma, ama Özet 
 Her zaman **Bloklayan** sayılan durumlar:
 - Fonksiyonel bir maddenin hiç kabul kriteri olmaması
 - Req'in kendi içinde çelişmesi
+- Kabul görmüş bir req'in kuralıyla çelişmesi (tekil modda da; `final/` içindeki req'lere bakılarak)
 - Kabul görmüş bir req ile doğrudan çakışması (çapraz mod)
 - Aynı ihtiyacın birebir kabul görmüş başka bir req'te olması (çapraz mod)
 

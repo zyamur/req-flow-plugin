@@ -52,8 +52,11 @@ Başlamadan önce `req-sablonu.md`, `soru-rehberi.md` ve `rubrik.md` dosyaların
 
   1. YB-001 değişmesin, talep ona uyacak şekilde daraltılsın
   2. YB-001 de değişsin (ayrıca /req:update YB-001 gerekir)
-  3. Bilmiyorum, talep sahibine sorulsun
+  3. Başka bir yol (yaz)
+     İki kuralı birlikte yaşatan bir çözüm; örn. yeni bir rol ya da geçici yetki.
+  4. Bilmiyorum, talep sahibine sorulsun
   ```
+  **Seçilen çözümü kuralın metniyle karşılaştır:** Çözüm, YB-001'deki kuralın harfiyen okunuşunu değiştiriyorsa (örn. "İzleyici ekleyemez" kuralına bir istisna getiriyorsa) bu, 2. seçenek demektir: kullanıcıya YB-001'in de güncellenmesi gerektiğini söyle ve `/req:update YB-001` öner. Kuralın metnine dokunmuyorsa (örn. yetki yeni bir role veriliyor ve İzleyici kuralı aynen geçerli kalıyor) yeni req'in FR'lerini bu ayrımı açıkça gösterecek biçimde yaz.
   İş kararıdır, öneri verme. Cevaba göre talebi ve Tur 0 özetini bir cümleyle güncelle (Tur 0'ı yeniden sorma). Kuralı req'in **Varsayımlar ve kısıtlar** bölümüne kısıt olarak yaz ve `bagimliliklar` alanına o req'i ekle. Bu soru 8 soruluk bütçeye sayılmaz.
 
 ### 3. Görüşme turları
