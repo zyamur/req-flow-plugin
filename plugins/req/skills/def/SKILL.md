@@ -1,6 +1,6 @@
 ---
 name: def
-description: Kullanıcının bir ihtiyacından soru-cevap yoluyla tek bir gereksinim (req) dosyası oluşturur. Kullanıcı "/req:def haritaya uçak eklensin", "yeni bir gereksinim tanımlayalım", "şunu req'e çevir" dediğinde kullanılır. Her çalıştırmada YALNIZCA BİR req oluşturur.
+description: Kullanıcının bir ihtiyacından kısa bir soru-cevapla (en fazla 8 soru) tek bir gereksinim (req) dosyası oluşturur. Kullanıcı "/req:def haritaya uçak eklensin", "yeni bir gereksinim tanımlayalım", "şunu req'e çevir" dediğinde kullanılır. Ayrıntılı görüşme istenirse /req:def-detayli kullanılır. Her çalıştırmada YALNIZCA BİR req oluşturur.
 allowed-tools:
   - Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" *)
   - Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/lint.py" *)
@@ -42,7 +42,11 @@ Başlamadan önce `req-sablonu.md`, `soru-rehberi.md` ve `rubrik.md` dosyaların
 `drafts/` ve `final/` içindeki req'lerin `baslik` ve Amaç bölümlerine bak. Benzer bir req varsa kullanıcıya göster ve sor: "Bu yeni bir req mi, yoksa YB-00X'in güncellemesi mi?" Güncellemeyse dur ve `/req:update` öner.
 
 ### 3. Görüşme turları
-Görüşmeyi **`soru-rehberi.md`'ye göre** yürüt. Turlar sırasıyla:
+Mod: **Hızlı** (bu skill `/req:def-detayli` tarafından detaylı modda çağrılmadıysa).
+
+**Hızlı mod:** `soru-rehberi.md` → "Hızlı mod turları". Tur 0'dan sonra yalnızca **H1** ve **H2** turları; toplam **en fazla 8 soru**. Cevabı ilk mesajda ya da önceki cevaplarda olan soruyu sorma. Bütün sorularının önerisi olan turda **toplu kabul** sun. Sorulmayan önemli konuları "sorulmadı" notuyla Açık sorular bölümüne yaz. Gerekirse büyüklük uyarısını ver.
+
+**Detaylı mod:** `soru-rehberi.md` → Tur 1-6, turda en fazla 4 soru.
 
 | Tur | Konu | Doldurduğu bölümler |
 |-----|------|---------------------|
@@ -53,15 +57,14 @@ Görüşmeyi **`soru-rehberi.md`'ye göre** yürüt. Turlar sırasıyla:
 | 5 | Sınır: kapsam dışı (çoklu seçim), kısıtlar | Kapsam, Kısıtlar |
 | 6 | Kapanış: "Sormadığım ama bilmem gereken bir şey var mı?" | Herhangi biri |
 
-Kurallar:
+Her iki modda geçerli kurallar:
 - **Çözümü değil işi sor.** "Hangi özellikleri istiyorsun?" diye sorma; özellikler cevaplardan çıkar.
-- **Soyut kural sorma, somut örnek kur** (Tur 3): gerçekçi değerlerle, her örnek tek bir noktayı sınasın.
+- **Soyut kural sorma, somut örnek kur:** gerçekçi değerlerle, her örnek tek bir noktayı sınasın.
 - **Talep sahibi ve kaynağı görüşmede sorma.** Bunlar taslak onayında künye olarak doldurulur.
 - Her soru: tek cümlelik soru + "Neden:" satırı + seçenekler. "Neden" satırı cevabın üründe neyi değiştireceğini kullanıcının iş diliyle söyler; rehberdeki yasaklı kelimeleri kullanma.
-- Öneri yalnızca seçeneklerde, bir kez, `(Recommended)` etiketiyle.
-- Bir turda en fazla 4 soru; mümkünse AskUserQuestion kullan. Cevabı zaten belli olan soruyu sorma.
-- **Bilinmeyeni uydurma:** "bilmiyorum" cevabı Açık sorular bölümüne yazılır. Kullanıcının kabul etmediği bir sayı ya da değer req'e girmez.
-- Cevaplarda rehberdeki belirsiz kelimelerden biri geçerse ölçülebilir karşılığını sor.
+- Öneri yalnızca seçeneklerde, bir kez, `(Recommended)` etiketiyle. Mümkünse AskUserQuestion kullan.
+- **Bilinmeyeni uydurma:** "bilmiyorum" cevabı Açık sorular bölümüne yazılır. Kullanıcının kabul etmediği bir sayı ya da değer req'e girmez. Toplu kabul edilen öneriler kabul edilmiş sayılır.
+- Cevaplarda rehberdeki belirsiz kelimelerden biri geçerse ölçülebilir karşılığını sor (hızlı modda bu da 8 soruya dahildir).
 
 ### 4. Taslağı onaya sun
 `soru-rehberi.md` → **Taslak onayı** biçimiyle taslağı göster. En üstte künye (talep sahibi, kaynak) doldurulabilir olarak durur; ardından Amaç, FR listesi (Priority ile), kabul kriterleri, hata durumları ve açık sorular gelir.

@@ -6,7 +6,8 @@ Kurulum, kullanım ve test için repo kökündeki `README.md` ve `TEST.md` dosya
 
 ```
 .claude-plugin/plugin.json   manifest (plugin adı: req → komutlar /req:...)
-skills/def/SKILL.md          /req:def
+skills/def/SKILL.md          /req:def (hızlı)
+skills/def-detayli/SKILL.md  /req:def-detayli (ayrıntılı görüşme)
 skills/review/SKILL.md       /req:review
 shared/rubrik.md             puanlama kuralları (tek kaynak)
 shared/req-sablonu.md        req dosyası formatı ve ID kuralları

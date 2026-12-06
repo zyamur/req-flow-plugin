@@ -23,6 +23,52 @@ kullanıcının **işini, sorununu ve somut durumlarını** anlayıp gereksinimi
 4. **Cevabı belli olanı sorma.** Kullanıcının ilk mesajında ya da önceki cevaplarında olan bilgiyi tekrar sorma.
 5. **Bilinmeyeni uydurma.** "Bilmiyorum" cevabı bir sonuçtur: Açık sorular bölümüne yazılır.
 
+## İki mod
+
+| | Hızlı (`/req:def`, varsayılan) | Detaylı (`/req:def-detayli`) |
+|---|---|---|
+| Ne zaman | Çoğu req | Kritik, karmaşık ya da çok paydaşlı req'ler |
+| Turlar | Tur 0 + **H1 + H2** (aşağıda) | Tur 0 + Tur 1-6 |
+| Soru sınırı | **En fazla 8 soru** (Tur 0 ve taslak onayı hariç) | Turda en fazla 4, toplam sınır yok |
+| Sorulmayan konular | Açık sorular bölümüne "sorulmadı" notuyla yazılır | — |
+
+### Hızlı mod turları
+Önce kullanıcının ilk mesajını ve önceki cevaplarını tara; cevabı belli olan soruyu **sorma** ve sayıya katma.
+Aşağıdaki sorular öncelik sırasıyla listelenmiştir; sınır dolarsa sondakiler atlanır.
+
+**H1: İş ve ana senaryo** (en fazla 4 soru)
+1. Sorun: Bugünkü yöntemde en çok ne sorun çıkıyor? (Tur 1)
+2. Ana senaryo: <Aktör> hangi durumda, hangi bilgilerle <işlemi> yapar? (Tur 2'nin Tetikleyici ve Adımlar sorularının birleşimi)
+3. Kim: <İşlemi> kimler yapabilir, kimler yalnızca görür? (Tur 2)
+4. Başarı ölçütü: Konuya en uygun **tek** ölçüt; süre ya da kapasite (Tur 4)
+
+**H2: Örnekler ve sınır** (en fazla 4 soru)
+1. Normal akış için önerdiğin kabul kriteri doğru mu? (Tur 3, normal akış)
+2. En riskli 1-2 istisna örneği (Tur 3; genellikle geçersiz girdi ve tekrar eden kayıt)
+3. Kapsam dışı (çoklu seçim) (Tur 5)
+
+**Toplu kabul:** Bir turdaki bütün soruların `(Recommended)` seçeneği varsa (H2 genellikle böyledir), önce soruları ve önerilen cevapları kısa bir tablo halinde göster, sonra tek bir soru sor:
+```
+Önerilerin hepsi uygun mu?
+Neden: Uygunsa bu turu tek seferde geçeriz; değilse soruları tek tek sorarım.
+
+1. Hepsini kabul et (Recommended)
+2. Tek tek cevaplamak istiyorum
+```
+
+**Sorulmayan konular:** Hızlı modda sorulmayan önemli konuları Açık sorular bölümüne yaz. Örnek: "Kapasite: aynı anda en fazla kaç uçak gösterileceği sorulmadı." Review bunları yakalar, update'te netleşir.
+
+**Büyüklük uyarısı:** H2'den sonra 4'ten fazla FR ya da 4'ten fazla açık soru varsa taslağı göstermeden önce sor:
+```
+Bu talep tek bir req için büyük görünüyor. Bölelim mi?
+Neden: Küçük parçalar daha hızlı netleşir ve ayrı ayrı teslim edilebilir.
+
+1. Böl (Recommended)
+   <önerilen parçalar, tek satır>
+2. Tek req olarak devam et
+```
+Kapanış sorusu (Tur 6) hızlı modda ayrıca sorulmaz; taslak onayındaki "değiştirmek istediğin bir şey var mı" sorusu bu işi görür.
+
 ## Soru biçimi
 
 ```
@@ -72,7 +118,7 @@ Kullanıcıya **cevabının üründe neyi değiştireceğini** söyle. Süreç d
 
 - Terimler İngilizce kalır: FR, NFR, AC, Priority, Must/Should/Could/Won't, Given/When/Then. Cümleler Türkçedir.
 
-## Turlar
+## Turlar (detaylı mod; hızlı mod bunlardan seçer)
 
 ### Tur 0: Doğru anladım mı? (soru değil, özet)
 ```
