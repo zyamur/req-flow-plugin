@@ -1,0 +1,14 @@
+{
+  "name": "req-flow",
+  "description": "Gereksinim tanımlama, review ve kesinleştirme akışı",
+  "owner": {
+    "name": "zyamur"
+  },
+  "plugins": [
+    {
+      "name": "req",
+      "source": "./plugins/req",
+      "description": "Gereksinim akışı: def, review, update, finalize, create"
+    }
+  ]
+}

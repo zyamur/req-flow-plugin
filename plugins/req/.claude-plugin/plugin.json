@@ -1,0 +1,10 @@
+{
+  "name": "req",
+  "description": "Gereksinim akışı: tanımla (def), puanla (review), düzelt (update), kesinleştir (finalize), eksikleri öner (create).",
+  "version": "0.2.0",
+  "author": {
+    "name": "zyamur"
+  },
+  "repository": "https://github.com/zyamur/req-flow-plugin",
+  "license": "MIT"
+}
