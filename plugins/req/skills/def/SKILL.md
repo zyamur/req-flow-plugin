@@ -41,24 +41,33 @@ Başlamadan önce `req-sablonu.md`, `soru-rehberi.md` ve `rubrik.md` dosyaların
 ### 2. Benzer req var mı kontrol et
 `drafts/` ve `final/` içindeki req'lerin `baslik` ve Amaç bölümlerine bak. Benzer bir req varsa kullanıcıya göster ve sor: "Bu yeni bir req mi, yoksa YB-00X'in güncellemesi mi?" Güncellemeyse dur ve `/req:update` öner.
 
-### 3. Soru-cevap turları
-Soruları **`soru-rehberi.md`'deki biçim ve Türkçe kurallarıyla** sor, turları oradaki sırayla (A → G) ilerlet. Özetle:
-- Her soru: tek cümlelik soru, altında "Neden:" satırı, ardından seçenekler.
-- Öneri yalnızca seçeneklerde, bir kez ve `(Recommended)` etiketiyle.
-- Bir turda en fazla 4 soru. Mümkünse AskUserQuestion aracını kullan.
-- Cevabı zaten belli olan soruyu sorma.
-- **Cevabı bilinmeyen bir şeyi uydurma.** Kullanıcı "bilmiyorum" ya da "sonra bakarız" derse o konuyu **Açık sorular** bölümüne yaz.
-- Kullanıcının kabul etmediği bir sayı ya da değer req'e girmez.
+### 3. Görüşme turları
+Görüşmeyi **`soru-rehberi.md`'ye göre** yürüt. Turlar sırasıyla:
+
+| Tur | Konu | Doldurduğu bölümler |
+|-----|------|---------------------|
+| 1 | Bugünkü durum: iş nasıl yapılıyor, ne sorun çıkıyor, çözülmezse ne olur | Amaç, Varsayımlar |
+| 2 | Kullanım anı: hangi durumda, hangi bilgilerle, sonunda ne için; kim yapabilir | Aktörler, FR |
+| 3 | Somut örnekler: sen örnek kurarsın, kullanıcı ne olması gerektiğini söyler | AC, Hata durumları, Açık sorular |
+| 4 | Başarı ölçütü: nasıl anlaşılır, kaç saniye, kaç adet | NFR, AC'lerin "Then" kısmı |
+| 5 | Sınır: kapsam dışı (çoklu seçim), kısıtlar | Kapsam, Kısıtlar |
+| 6 | Kapanış: "Sormadığım ama bilmem gereken bir şey var mı?" | Herhangi biri |
+
+Kurallar:
+- **Çözümü değil işi sor.** "Hangi özellikleri istiyorsun?" diye sorma; özellikler cevaplardan çıkar.
+- **Soyut kural sorma, somut örnek kur** (Tur 3): gerçekçi değerlerle, her örnek tek bir noktayı sınasın.
+- **Talep sahibi ve kaynağı görüşmede sorma.** Bunlar taslak onayında künye olarak doldurulur.
+- Her soru: tek cümlelik soru + "Neden:" satırı + seçenekler. "Neden" satırı cevabın üründe neyi değiştireceğini kullanıcının iş diliyle söyler; rehberdeki yasaklı kelimeleri kullanma.
+- Öneri yalnızca seçeneklerde, bir kez, `(Recommended)` etiketiyle.
+- Bir turda en fazla 4 soru; mümkünse AskUserQuestion kullan. Cevabı zaten belli olan soruyu sorma.
+- **Bilinmeyeni uydurma:** "bilmiyorum" cevabı Açık sorular bölümüne yazılır. Kullanıcının kabul etmediği bir sayı ya da değer req'e girmez.
 - Cevaplarda rehberdeki belirsiz kelimelerden biri geçerse ölçülebilir karşılığını sor.
 
 ### 4. Taslağı onaya sun
-Dosyayı yazmadan önce kullanıcıya şunları kısa bir özet halinde göster:
-- ID ve başlık
-- FR listesi (ID, gereksinim, Priority)
-- Kabul kriterleri tablosu
-- Açık sorular
+`soru-rehberi.md` → **Taslak onayı** biçimiyle taslağı göster. En üstte künye (talep sahibi, kaynak) doldurulabilir olarak durur; ardından Amaç, FR listesi (Priority ile), kabul kriterleri, hata durumları ve açık sorular gelir.
 
-Ardından sor: "Bu haliyle yazayım mı, değiştirmek istediğin bir şey var mı?" Onay gelmeden dosyayı yazma.
+Sor: "Bu haliyle yazayım mı? Künyeyi ya da herhangi bir maddeyi değiştirmek istersen yaz." Onay gelmeden dosyayı yazma.
+Künye boş kalırsa `talep_sahibi: Belirtilmedi` ve Kaynak bölümüne `Belirtilmedi.` yaz.
 
 ### 5. ID'yi belirle ve dosyayı yaz
 - **ID:** `<bas_harf>-<üç hane>`. `drafts/`, `final/` ve `reviews/` klasörlerinde bu ön ekle başlayan dosyaların en büyük numarasını bul, bir fazlasını kullan. Hiç dosya yoksa `001` ile başla. Review dosyalarına da bakmanın nedeni, req'i silinmiş ama review'i kalmış bir numarayı tekrar kullanmamak.
@@ -90,3 +99,4 @@ Sonraki adım: /req:review YB-002
 - `talep_sahibi` alanına `bas_harf` değerini yazma. Bu alan talebi yapan kişinin ya da ekibin adıdır.
 - Şablonda olmayan bir bölüm ekleme.
 - Soru metnine öneri, karar ya da kapsam notu sıkıştırma. Hitap kullanma ("sizden", "senin").
+- Görüşmeye talep sahibi ya da kaynak sorusuyla başlama; ilk sorular kullanıcının işi ve sorunu hakkında olmalı.

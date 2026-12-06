@@ -49,6 +49,8 @@ buradaki değerlerle çalışır. Bir değeri değiştirirsen `lint.py` içindek
 
 Her iki modda puanlar 5'in katıdır.
 
+**Künye notu:** `talep_sahibi` ya da Kaynak `Belirtilmedi` ise bu en fazla **Öneri** seviyesinde bir İzlenebilirlik bulgusudur. Amaç bölümünde sorun ve gerekçe yoksa bu **Önemli**dir.
+
 ## Önem dereceleri
 
 | Önem | Ne zaman |

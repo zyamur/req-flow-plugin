@@ -1,134 +1,179 @@
 # Soru rehberi
 
-`/req:def` sorularını bu rehbere göre sorar. Her soru, req şablonundaki bir bölümü doldurmak
-ve review'in bir kriterini karşılamak için vardır. Hangi sorunun nereye gittiği tabloda yazılı.
+`/req:def` görüşmeyi bu rehbere göre yürütür. Amaç, kullanıcıdan bir "istek listesi" almak değil;
+kullanıcının **işini, sorununu ve somut durumlarını** anlayıp gereksinimi bunlardan çıkarmaktır.
 
 ## Dayanak
 
 | Kaynak | Bu rehbere ne kattı |
 |--------|---------------------|
-| ISO/IEC/IEEE 29148 (tek bir gereksinimin özellikleri: gerekli, tekil, belirsiz olmayan, doğrulanabilir, eksiksiz, uygulanabilir, izlenebilir) | Rubrik kriterleri; "her FR tek bir yetenek" kuralı |
-| Requirements smells (ISO 29148'e dayalı belirsiz kelime listesi: "kullanıcı dostu", "kolay", "mümkün olduğunca") | Belirsiz kelime avı |
-| EARS, istenmeyen davranış kalıbı ("Eğer … ise, sistem …") | Hata durumları turu; FR yazım kalıbı |
-| Gereksinim çıkarma pratiği (gerekçe ve varsayımlar, terim tanımları, kabul kriterleri, öncelikler, kapsam dışı) | Tur sırası; Varsayımlar ve kısıtlar bölümü |
+| Wiegers, kullanım odaklı görüşme | "Ne istiyorsunuz?" yerine "Bu çözümle ne yapmanız gerekiyor?" Çözümü değil işi sor. |
+| İş analizi pratiği ("Bugün nasıl yapılıyor?") | Tur 1: mevcut süreç, geçici çözümler, sorun noktaları |
+| Job story (When / I want to / So I can) | Tur 2: tetikleyen durum, motivasyon, beklenen sonuç |
+| Example Mapping (Matt Wynne) | Tur 3: kuralları somut örneklerden çıkar; cevaplanamayanlar açık soru olur |
+| Volere, fit criterion | Tur 4: her gereksinim için ölçülebilir başarı ölçütü |
+| Gause & Weinberg, bağlamdan bağımsız sorular | Tur 6: "Sormam gereken başka bir şey var mı?" |
+| ISO/IEC/IEEE 29148, EARS, requirements smells | Rubrik, FR yazım kalıbı, hata durumları, belirsiz kelime listesi |
 
-## Soru yazım kuralları
+## Görüşmenin ilkeleri
 
-### Biçim
-Her soru üç parçadan oluşur:
+1. **Çözümü değil işi sor.** "Hangi özellikleri istiyorsun?" diye sorma. "Operatör bu işi bugün nasıl yapıyor?" diye sor. Özellikler cevaplardan çıkar.
+2. **Soyut kural sorma, somut örnek kur.** "Tekrar eden kayıtta ne olmalı?" değil: "TK1923 zaten haritadayken biri aynı kodla tekrar eklerse ne olmalı?"
+3. **Künye bilgisini görüşmede sorma.** Talep sahibi ve kaynak, en sondaki taslak onayında doldurulur (bkz. Taslak onayı).
+4. **Cevabı belli olanı sorma.** Kullanıcının ilk mesajında ya da önceki cevaplarında olan bilgiyi tekrar sorma.
+5. **Bilinmeyeni uydurma.** "Bilmiyorum" cevabı bir sonuçtur: Açık sorular bölümüne yazılır.
+
+## Soru biçimi
 
 ```
 <Tek cümlelik soru>
-Neden: <Bu cevap req'te neyi belirleyecek, tek cümle>
+Neden: <Cevabın üründe neyi belirleyeceği, kullanıcının iş diliyle, tek cümle>
 
 1. <Kısa seçenek> (Recommended)
-   <Seçeneğin ne demek olduğu, tek satır>
+   <Ne demek olduğu, tek satır>
 2. <Kısa seçenek>
-   <tek satır>
-3. <Kısa seçenek>
    <tek satır>
 ```
 
 - **Soru tek cümledir.** Öneri, karar ya da kapsam notu soru cümlesine girmez.
-- **"Neden" satırı zorunludur.** Kullanıcı cevabının neyi etkileyeceğini görmelidir.
-- **Öneri yalnızca seçeneklerde görünür,** bir kez ve `(Recommended)` etiketiyle. Soru metninde "Önerim: …" yazılmaz.
-- **Seçenek başlığı 2-5 kelimedir.** Açıklama satırı tek satırı geçmez.
-- **Sekme etiketi** (AskUserQuestion `header`) en fazla 12 karakterdir ve bir isimdir: "Ekleme yolu", "Talep sahibi", "Hata durumu".
-- AskUserQuestion kullanırken soru cümlesini ve "Neden:" satırını `question` alanına iki satır olarak yaz.
-- Terimler İngilizce kalır: FR, NFR, AC, Priority, Must/Should/Could/Won't, Given/When/Then. Cümleler Türkçedir.
+- **Öneri yalnızca seçeneklerde görünür,** bir kez ve `(Recommended)` etiketiyle.
+- **Seçenek başlığı 2-5 kelimedir.** Açıklaması tek satırı geçmez.
+- **Sekme etiketi** (AskUserQuestion `header`) en fazla 12 karakterlik bir isimdir: "Bugün", "Tetikleyici", "Tekrar kayıt".
+- AskUserQuestion'da soru ile "Neden:" satırını `question` alanına iki satır olarak yaz. Bir turda en fazla 4 soru sor.
+- Açık uçlu sorularda (Tur 1 ve 2) seçenekler, alandaki **tipik cevaplardan** oluşsun; kullanıcı kendi cevabını da yazabilir.
+
+### "Neden" satırı nasıl yazılır
+Kullanıcıya **cevabının üründe neyi değiştireceğini** söyle. Süreç dili kullanma.
+
+- Kalıp: "Cevabına göre <ürünle ilgili somut bir şey> belli olacak." ya da "<Somut şey> buna göre yazılacak."
+- "Neden" satırında şu kelimeler **geçmez**: gereksinim, req, gerekçe, izlenebilirlik, tartışılabilir, doğrulanabilir, FR, NFR, AC.
+
+| Böyle yazma | Böyle yaz |
+|-------------|-----------|
+| Gerekçesi olmayan req'in gerekli olup olmadığı tartışılamaz. | Cevabına göre haritanın operatöre hangi bilgiyi göstermesi gerektiği belli olacak. |
+| Sorular ve onay için muhatap belli olmalı. | (Bu soru görüşmede sorulmaz; künyede doldurulur.) |
+| Sonraki bütün sorular bu özetteki kapsama göre sorulacak. | (Tur 0 bir soru değil; "Neden" satırı yok.) |
+| "Geçerli değer" tanımlanmadan kabul kriteri test edilemez. | Operatör hatalı bir koordinat girdiğinde ekranın ne yapacağı buna göre belirlenecek. |
+| Performans hedefi ve sınır aşımı davranışı buna göre yazılır. | Harita kaç uçağı aynı anda sorunsuz göstermeli, buna göre belirlenecek. |
 
 ### Doğal Türkçe
-- **Hitap kullanma.** "Sizden", "senin" gibi kelimeler yerine soruyu konu üzerine kur: "Uçağı kim ekleyebilir?"
+- **Hitap kullanma.** Soruyu konunun üzerine kur: "Operatör uçakları bugün nasıl takip ediyor?"
 - **Etken çatı kullan, özneyi söyle.** "Konum güncellenir" değil, "Operatör konumu günceller".
 - **Kısa cümle kur.** Bir cümlede bir fikir olsun.
-- **İngilizceden kalıp çeviri yapma.** Aşağıdaki tabloya bak.
+- **Kalıp çeviri yapma.**
 
 | Böyle yazma | Böyle yaz |
 |-------------|-----------|
 | Sınırı "yalnızca ekleme" olarak tutuyorum. | Bu req yalnızca eklemeyi kapsıyor. |
 | Kimlik + konum | Çağrı kodu ve koordinat |
 | Anlayışımı doğrulamak için onay isteyeceğim. | Doğru anladım mı? |
-| Bu durumda kapsam çok farklı olur. | Bu seçenek ayrı bir req gerektirir. |
-| Kullanıcı dostu bir şekilde gösterilmeli | (ölçülebilir hale getir: boyut, renk, etiket) |
-| … yapabilmeli olmalı | … yapabilmeli |
 | Hangi aksiyon alınmalı? | Sistem ne yapmalı? |
+| … yapabilmeli olmalı | … yapabilmeli |
 
-## Tur sırası ve soru bankası
+- Terimler İngilizce kalır: FR, NFR, AC, Priority, Must/Should/Could/Won't, Given/When/Then. Cümleler Türkçedir.
 
-Her turda en fazla 4 soru sor. Bir bilgi kullanıcının ilk mesajında zaten varsa o soruyu atla.
-Aşağıdaki sorular örnektir. Konuya göre uyarla, ama biçimi ve "Neden" satırını koru.
+## Turlar
 
-### Tur 0: Anlama (soru değil, özet)
+### Tur 0: Doğru anladım mı? (soru değil, özet)
 ```
 Doğru anladım mı?
-<2-3 cümle: kim, neyi, neden istiyor. Tahmin edilen kısımlar "(tahmin)" ile işaretli.>
+<2-3 cümle: kim, neyi, ne için istiyor. Tahmin edilen kısımlar "(tahmin)" ile işaretli.>
 Bu req yalnızca <X>'i kapsıyor. <Y> ve <Z> ayrı req olarak tanımlanabilir.
 ```
+Seçenekler: "Doğru" / "Düzeltmek istiyorum". "Neden" satırı yok.
 
-### Tur A: Amaç ve izlenebilirlik → Amaç, Kaynak, başlık alanları
+### Tur 1: Bugünkü durum → Amaç, Varsayımlar
+Kullanıcının işini ve sorununu anla. Özellik sorma.
+
 | Sekme | Soru | Neden |
 |-------|------|-------|
-| Amaç | Bu özellik hangi sorunu çözecek? | Gerekçesi olmayan req'in gerekli olup olmadığı tartışılamaz. |
-| Talep sahibi | Bu talebi kim istedi? | Sorular ve onay için muhatap belli olmalı. Bir kişi ya da ekip adı olmalı. |
-| Kaynak | Talep nereden geldi? | Req'in kaynağına geri dönülebilmeli: toplantı ve tarihi, e-posta, ticket no. |
+| Bugün | <Aktör> bu işi bugün nasıl yapıyor? | Cevabına göre yeni özelliğin neyin yerini alacağı belli olacak. |
+| Sorun | Bugünkü yöntemde en çok ne sorun çıkıyor? | Cevabına göre özelliğin önce hangi sorunu çözmesi gerektiği belli olacak. |
+| Etki | Bu sorun çözülmezse ne olur? | Cevabına göre özelliğin ne kadar acil ve önemli olduğu belli olacak. |
 
-### Tur B: Kapsam ve aktörler → Kapsam, Aktörler
+Cevaplardan **Amaç** bölümünü yaz: sorun + etkisi + bu req'in çözeceği kısım.
+Bugün var olan ve yeni özelliğin dayanacağı şeyler (örn. "Harita ekranı zaten var") **Varsayımlar** olur.
+
+### Tur 2: Kullanım anı → Aktörler, Fonksiyonel gereksinimler
+Job story mantığıyla sor: hangi durumda, ne yapmak için, sonunda ne elde etmek için.
+
 | Sekme | Soru | Neden |
 |-------|------|-------|
-| Aktörler | Bu işlemi kim yapabilir? | Yetki kuralları ve hata durumları buna göre yazılır. |
-| Diğer roller | Diğer kullanıcılar ne görür? | Yetkisiz erişimde sistemin davranışı belirlenir. |
-| Kapsam dışı | Bunlardan hangileri bu req'e dahil değil? | Komşu işlerin sessizce kapsama girmesini önler. Seçenekleri çoklu seçimli sun. |
+| Tetikleyici | <Aktör> hangi durumda <işlemi> yapar? | Cevabına göre özelliğin ekranda ne zaman ve nereden açılacağı belli olacak. |
+| Adımlar | <İşlem> sırasında <aktör> hangi bilgileri girer ya da seçer? | Ekranın hangi bilgileri isteyeceği buna göre belirlenecek. |
+| Sonrası | <İşlem> bittikten sonra <aktör> ne yapmak ister? | Cevabına göre işlemin sonunda ekranda ne görünmesi gerektiği belli olacak. |
+| Kim | <İşlemi> kimler yapabilir, kimler yalnızca görür? | Cevabına göre hangi kullanıcıların bu düğmeyi göreceği belli olacak. |
 
-### Tur C: Varsayımlar ve kısıtlar → Varsayımlar ve kısıtlar
-| Sekme | Soru | Neden |
-|-------|------|-------|
-| Varsayım | Bu req neyin zaten var olduğunu varsayıyor? | Varsayım yanlışsa req de yanlış olur; açıkça yazılmalı. Örnek: "Harita bileşeni mevcut." |
-| Kısıt | Uyulması gereken bir teknik ya da kurumsal kısıt var mı? | Çözüm seçeneklerini daraltır. Örnek: koordinat sistemi, kullanılacak harita kütüphanesi. |
-
-### Tur D: Fonksiyonel gereksinimler → Fonksiyonel gereksinimler
-| Sekme | Soru | Neden |
-|-------|------|-------|
-| Ekleme yolu | Kullanıcı <işlemi> nasıl yapacak? | Ekleme yolu kabul kriterlerini ve hata durumlarını belirler. |
-| Priority | Bu yetenek ne kadar önemli? | Seçenekler: Must, Should, Could, Won't. Sürüm planlaması buna göre yapılır. |
-
-FR'leri yazarken her FR **tek bir yetenek** olsun ve kalıba uysun:
+Cevaplardan FR'leri çıkar. Her FR tek bir yetenek olsun ve şu kalıba uysun:
 `[Ne zaman <tetikleyici>,] <aktör/sistem> <nesne>yi <eylem>-ebilmeli/-meli.`
-Örnek: "Operatör çağrı kodu ve koordinat girerek haritaya uçak ekleyebilmeli."
+Priority'yi sen öner (Must/Should/Could/Won't), taslak onayında kullanıcı değiştirebilir.
 
-### Tur E: Veri, sınırlar ve NFR → Fonksiyonel olmayan gereksinimler, FR detayları
+### Tur 3: Somut örnekler → Kurallar, Hata durumları, Kabul kriterleri, Açık sorular
+Example Mapping: **sen somut bir örnek kur, kullanıcı ne olması gerektiğini söylesin.**
+Her örnek gerçekçi değerler taşır (çağrı kodu, koordinat, kullanıcı adı) ve **tek bir noktayı** sınar.
+
+Örnek kurarken şu durumları tara; konuya uymayanı atla:
+
+| Durum | Örnek soru (uçak) |
+|-------|-------------------|
+| Normal akış | Operatör TK1923'ü 41.01, 28.97'ye ekledi. Haritada ne görmeli? |
+| Tekrar eden kayıt | TK1923 zaten haritadayken biri aynı kodla tekrar eklerse ne olmalı? |
+| Geçersiz girdi | Operatör enleme 95 yazarsa ne olmalı? |
+| Eksik girdi | Çağrı kodu boş bırakılırsa ne olmalı? |
+| Sınır | Haritada 500 uçak varken 501'inci eklenirse ne olmalı? |
+| Yetki | İzleyici rolündeki biri ekleme yapmaya çalışırsa ne olmalı? |
+| Bağımlı sistem | Harita servisi yanıt vermezken ekleme yapılırsa ne olmalı? |
+
+- Seçenekler, makul davranışlardan oluşsun. Biri `(Recommended)` olsun. Örnek: "Eklemez, uyarı gösterir (Recommended)" / "Eskisinin yerine yazar" / "İkisini de gösterir".
+- "Neden" satırı örneğe özgü olsun: "Operatör aynı uçağı iki kez eklediğinde ekranın ne yapacağı buna göre belirlenecek."
+- Kullanıcının cevabı bir **kural** olur. Normal akış örnekleri **AC** (Given/When/Then), istisna örnekleri **ERR** (Eğer … olursa sistem …) olarak yazılır.
+- Kullanıcı cevaplayamazsa örnek **Açık sorular** bölümüne gider.
+- Her FR için en az bir örnek kur; böylece her FR'nin en az bir AC'si olur.
+
+### Tur 4: Başarı ölçütü → Fonksiyonel olmayan gereksinimler, AC'lerin "Then" kısmı
+Volere fit criterion: özelliğin işe yaradığı **ölçülerek** anlaşılmalı.
+
 | Sekme | Soru | Neden |
 |-------|------|-------|
-| Zorunlu alan | <Nesne> için hangi bilgiler zorunlu? | Eksik girişte ne olacağı ve kaydın nasıl ayırt edileceği buna bağlı. |
-| Format | <Alan> hangi formatta girilecek? | "Geçerli değer" tanımlanmadan kabul kriteri test edilemez. |
-| Kapasite | Aynı anda en fazla kaç <nesne> olacak? | Performans hedefi ve sınır aşımı davranışı buna göre yazılır. |
-| Süre | <İşlem> en geç kaç saniyede tamamlanmalı? | "Hızlı" ölçülemez; ölçülebilir bir hedef gerekir. |
+| Başarı | Bu özelliğin işe yaradığını nasıl anlarız? | Cevabına göre teslimden sonra neyin ölçüleceği belli olacak. |
+| Süre | <İşlem> en geç kaç saniyede tamamlanmalı? | Operatörün bekleyeceği en uzun süre buna göre belirlenecek. |
+| Kapasite | Aynı anda en fazla kaç <nesne> olacak? | Harita kaç uçağı aynı anda sorunsuz göstermeli, buna göre belirlenecek. |
 
-### Tur F: Hata durumları → Hata durumları
-EARS'ın istenmeyen davranış kalıbını kullan. Her biri için bir soru sor:
-`Eğer <durum> olursa sistem ne yapmalı?`
+Kullanıcı ölçülemez bir cevap verirse ("hızlı olsun") sayı iste ve seçenek sun: "1 sn içinde (Recommended)" / "3 sn içinde" / "Bilmiyorum".
 
-Mutlaka değerlendir:
-- Geçersiz ya da eksik girdi
-- Tekrar eden kayıt (aynı kimlik)
-- Sınır aşımı (kapasite, değer aralığı)
-- Yetkisiz kullanıcı
-- Bağımlı bir sistemin yanıt vermemesi (varsa)
+### Tur 5: Sınır → Kapsam, Kısıtlar
+| Sekme | Soru | Neden |
+|-------|------|-------|
+| Kapsam dışı | Bunlardan hangileri bu işin dışında kalsın? | Seçtiklerin bu teslimde yapılmayacak; sonra ayrı ele alınabilir. |
+| Kısıt | Uyulması gereken bir kural ya da teknik sınır var mı? | Cevabına göre çözümün hangi koşullara uyması gerektiği belli olacak. |
 
-Neden satırı: "Hata durumları yazılmazsa geliştirici kendi tahminini uygular."
+Kapsam dışı sorusunu **çoklu seçimli** sor. Seçenekler, Tur 0'da ayrılan komşu işler ve görüşmede çıkan konulardan oluşsun.
 
-### Tur G: Kabul kriterleri → Kabul kriterleri
-Her FR için bir Given/When/Then senaryosu **sen öner**, kullanıcı onaylasın ya da düzeltsin.
-Hata durumlarından en önemlisi için de bir AC öner.
+### Tur 6: Kapanış
+```
+Sormadığım ama bilmem gereken bir şey var mı?
+Neden: Aklıma gelmeyen bir durum varsa şimdi eklemek, sonradan düzeltmekten kolay.
+
+1. Yok, devam et (Recommended)
+2. Var, ekleyeceğim
+```
+
+## Taslak onayı
+Dosyayı yazmadan önce taslağı göster. En üstte **künye** yer alır:
 
 ```
-FR-01 için kabul kriteri doğru mu?
-Neden: Bu senaryo, özelliğin bitip bitmediğini test etmek için kullanılacak.
+Künye
+- Talep sahibi: <bilinmiyorsa "—"> (kişi veya ekip adı)
+- Kaynak: <bilinmiyorsa "—"> (toplantı ve tarihi, e-posta, ticket no)
 
-1. Uygun (Recommended)
-   Given harita açık, When operatör geçerli çağrı kodu ve koordinat girer, Then uçak 1 sn içinde o konumda görünür.
-2. Düzeltmek istiyorum
-   Senaryoyu kendin yaz.
+Amaç: …
+FR'ler: (ID, gereksinim, Priority)
+Kabul kriterleri: (ID, FR, Given/When/Then)
+Hata durumları: …
+Açık sorular: …
 ```
+Sonra sor: "Bu haliyle yazayım mı? Künyeyi ya da herhangi bir maddeyi değiştirmek istersen yaz."
+Künye boş kalırsa `talep_sahibi: Belirtilmedi` ve Kaynak bölümüne `Belirtilmedi.` yazılır.
 
 ## Belirsiz kelime listesi
 
